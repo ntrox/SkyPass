@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">v2rayNG</string>
+    <string name="app_name" translatable="false">SkyPass</string>
     <string name="app_widget_name">آلشت</string>
     <string name="app_tile_name">آلشت</string>
     <string name="app_tile_first_use">سی کرت ٱولی و کار بوردن ای ویژیی، ٱول ز من برنومه ی سرور ازاف کۊنین</string>
@@ -575,4 +575,8 @@
     <string name="sub_info_open_page">واز کردن صفحه اطلاعات اشتراک</string>
     <string name="sub_info_unlimited">بی‌حد</string>
 
+    <string name="skypass_enter_link">لینک اشتراک وارد کُن</string>
+    <string name="skypass_welcome_hint">لینک اشتراک iShrimp خوت وارد کُن یا کُد QR اِسکن کُن.</string>
+    <string name="skypass_connect">وصل کُن</string>
+    <string name="skypass_disconnect">قطع کُن</string>
 </resources>

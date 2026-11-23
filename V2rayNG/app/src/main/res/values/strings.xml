@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">v2rayNG</string>
+    <string name="app_name" translatable="false">SkyPass</string>
     <string name="app_widget_name">Switch</string>
     <string name="app_tile_name">Switch</string>
     <string name="app_tile_first_use">Add a profile in the app before using this feature.</string>
@@ -576,4 +576,8 @@
     <string name="sub_info_traffic" translatable="false">%1$s / %2$s</string>
     <string name="sub_info_unlimited">Unlimited</string>
 
+    <string name="skypass_enter_link">Enter a subscription link</string>
+    <string name="skypass_welcome_hint">Use your personal iShrimp subscription link or scan its QR code.</string>
+    <string name="skypass_connect">Connect</string>
+    <string name="skypass_disconnect">Disconnect</string>
 </resources>

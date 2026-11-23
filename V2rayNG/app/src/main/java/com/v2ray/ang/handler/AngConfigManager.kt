@@ -3,6 +3,8 @@ package com.v2ray.ang.handler
 import android.content.Context
 import android.graphics.Bitmap
 import android.text.TextUtils
+import com.google.gson.JsonParseException
+import com.google.gson.JsonParser
 import com.v2ray.ang.AppConfig
 import com.v2ray.ang.core.CoreConfigManager
 import com.v2ray.ang.dto.SubscriptionUpdateResult
@@ -210,6 +212,25 @@ object AngConfigManager {
         }
     }
 
+    /** Panels may return a JSON array of share links, optionally with JSONC comments. */
+    internal fun shareLinkLines(payload: String): List<String> {
+        val text = payload.trim().removePrefix("\uFEFF").trimStart()
+        if (text.startsWith('[') || text.startsWith("//") || text.startsWith("/*")) {
+            try {
+                val element = JsonParser.parseString(text)
+                if (element.isJsonArray) {
+                    val entries = element.asJsonArray
+                    if (entries.all { it.isJsonPrimitive && it.asJsonPrimitive.isString && "://" in it.asString }) {
+                        return entries.map { it.asString.trim() }
+                    }
+                }
+            } catch (_: JsonParseException) {
+                // WireGuard files and plain link lists use the existing line parser.
+            }
+        }
+        return text.lineSequence().map(String::trim).toList()
+    }
+
     /**
      * Parses a batch of subscriptions.
      *
@@ -223,7 +244,7 @@ object AngConfigManager {
             }
 
             var count = 0
-            servers.lines()
+            shareLinkLines(servers)
                 .distinct()
                 .forEach { str ->
                     if (Utils.isValidSubUrl(str)) {
@@ -256,7 +277,7 @@ object AngConfigManager {
             val configs = mutableListOf<ProfileItem>()
             val v2raynLines = mutableListOf<String>()
 
-            servers.lines()
+            shareLinkLines(servers)
                 .distinct()
                 .reversed()
                 .forEach {

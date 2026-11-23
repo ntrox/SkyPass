@@ -32,21 +32,20 @@ object ShadowsocksFmt : FmtBase() {
         val uri = URI(Utils.fixIllegalUrl(str))
         if (uri.idnHost.isEmpty()) return null
         if (uri.port <= 0) return null
-        if (uri.userInfo.isNullOrEmpty()) return null
+        val userInfo = uri.rawUserInfo?.takeIf { it.isNotEmpty() } ?: return null
 
-        config.remarks = Utils.decodeURIComponent(uri.fragment.orEmpty()).let { it.ifEmpty { "none" } }
+        config.remarks = Utils.decodeURIComponent(uri.rawFragment.orEmpty()).let { it.ifEmpty { "none" } }
         config.server = uri.idnHost
         config.serverPort = uri.port.toString()
 
-        val result = if (uri.userInfo.contains(":")) {
-            uri.userInfo.split(":", limit = 2)
+        val result = if (':' in userInfo) {
+            userInfo.split(':', limit = 2).map(Utils::decodeURIComponent)
         } else {
-            Utils.decode(uri.userInfo).split(":", limit = 2)
+            Utils.decode(Utils.decodeURIComponent(userInfo)).split(':', limit = 2)
         }
-        if (result.count() == 2) {
-            config.method = result.first()
-            config.password = result.last()
-        }
+        if (result.size != 2 || result.first().isBlank()) return null
+        config.method = result.first().lowercase()
+        config.password = result.last()
 
         if (!uri.rawQuery.isNullOrEmpty()) {
             val queryParam = getQueryParam(uri)

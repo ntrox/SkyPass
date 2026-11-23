@@ -394,6 +394,7 @@ class MainViewModel(
         val filteredServers = applyKeywordFilter(servers)
         mutableServerGroupState(groupId).value = ServerGroupUiState(
             servers = filteredServers,
+            loaded = true,
             rows = buildServerRows(groupId, filteredServers)
         )
     }
@@ -420,10 +421,11 @@ class MainViewModel(
 
     fun getSubscriptions(): List<SubscriptionCache> = dataSource.getSubscriptions()
 
-    private fun resolveSelectedGroup(groups: List<GroupMapItem>): String {
+    private fun resolveSelectedGroup(groups: List<GroupMapItem>, preferredGroupId: String?): String {
         val current = uiState.value.selectedGroupId
         val resolved = when {
             groups.isEmpty() -> ""
+            preferredGroupId != null && groups.any { it.id == preferredGroupId } -> preferredGroupId
             groups.any { it.id == current } -> current
             else -> groups.first().id
         }
@@ -445,7 +447,7 @@ class MainViewModel(
         return result
     }
 
-    fun setupGroupTab(forceRefresh: Boolean = false): Job {
+    fun setupGroupTab(forceRefresh: Boolean = false, preferredGroupId: String? = null): Job {
         setupGroupJob?.cancel()
         preloadJob?.cancel()
         selectedGroupLoadJob?.cancel()
@@ -464,7 +466,7 @@ class MainViewModel(
                         },
                     )
                 }
-                val selectedGroup = resolveSelectedGroup(groups)
+                val selectedGroup = resolveSelectedGroup(groups, preferredGroupId)
                 val validIds = groups.mapTo(HashSet()) { it.id }
                 groupUiFlows.keys.removeAll { it !in validIds }
                 groupServerFlows.keys.removeAll { it !in validIds }
@@ -528,7 +530,12 @@ class MainViewModel(
                             setupGroupTab(forceRefresh = true)
                         }
 
-                        countSub > 0 -> setupGroupTab(forceRefresh = true)
+                        countSub > 0 -> {
+                            val importedUrl = configText.trim()
+                            val importedGroupId = dataSource.getSubscriptions()
+                                .firstOrNull { it.subscription.url == importedUrl }?.guid
+                            setupGroupTab(forceRefresh = true, preferredGroupId = importedGroupId)
+                        }
                         else -> toastError(R.string.toast_failure)
                     }
                 } catch (cancelled: CancellationException) {
@@ -804,7 +811,7 @@ class MainViewModel(
         val rows = groupState.rows.toMutableList()
         rows.moveItem(fromPosition, toPosition)
         val guids = servers.map { it.guid }
-        mutableServerGroupState(groupId).value = ServerGroupUiState(servers, rows)
+        mutableServerGroupState(groupId).value = groupState.copy(servers = servers, rows = rows)
         // A drag emits several moves; serialize writes so an older order cannot overwrite a newer one.
         val previousPersistenceJob = serverOrderPersistenceJobs[groupId]
         serverOrderPersistenceJobs[groupId] = viewModelScope.launch(ioDispatcher) {

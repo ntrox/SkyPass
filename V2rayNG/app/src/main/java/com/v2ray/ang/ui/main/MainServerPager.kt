@@ -84,6 +84,8 @@ fun GroupPagerPage(
     onShareServer: (String, ProfileItem) -> Unit,
     onMoreServer: (String, ProfileItem) -> Unit,
     onRemoveServer: (String, String) -> Unit,
+    offerImport: Boolean,
+    onImport: (MainAction) -> Unit,
     usageInfo: SubscriptionUsageInfo?,
     groupTitle: String,
     onOpenLink: (String) -> Unit,
@@ -141,6 +143,9 @@ fun GroupPagerPage(
             },
             contentPadding = listPadding
         )
+        if (offerImport && groupState.loaded && groupState.rows.isEmpty() && searchQuery.isEmpty()) {
+            SubscriptionWelcome(onImport, Modifier.fillMaxSize().padding(listPadding))
+        }
         if (usageInfo != null) {
             SubscriptionInfoCard(
                 info = usageInfo,
@@ -361,6 +366,9 @@ private fun ServerListItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .padding(horizontal = 8.dp, vertical = 2.dp)
+            .clip(MaterialTheme.shapes.medium)
+            .background(if (isSelected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow)
             .height(IntrinsicSize.Min)
             .semantics {
                 if (selectedStateDescription != null) {

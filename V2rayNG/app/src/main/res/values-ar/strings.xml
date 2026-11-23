@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">v2rayNG</string>
+    <string name="app_name" translatable="false">SkyPass</string>
     <string name="app_widget_name">التبديل</string>
     <string name="app_tile_name">التبديل</string>
     <string name="app_tile_first_use">أول استخدام لهذه الميزة، يرجى استخدام التطبيق لإضافة خادم</string>
@@ -583,4 +583,8 @@
     <string name="sub_info_open_page">فتح صفحة معلومات الاشتراك</string>
     <string name="sub_info_unlimited">غير محدود</string>
 
+    <string name="skypass_enter_link">إدخال رابط الاشتراك</string>
+    <string name="skypass_welcome_hint">أدخل رابط اشتراكك الشخصي في iShrimp أو امسح رمز QR الخاص به.</string>
+    <string name="skypass_connect">اتصال</string>
+    <string name="skypass_disconnect">قطع الاتصال</string>
 </resources>

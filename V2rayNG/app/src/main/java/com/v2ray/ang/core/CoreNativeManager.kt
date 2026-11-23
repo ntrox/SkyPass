@@ -1,6 +1,7 @@
 package com.v2ray.ang.core
 
 import android.content.Context
+import android.util.Base64
 import com.v2ray.ang.AppConfig
 import com.v2ray.ang.util.LogUtil
 import com.v2ray.ang.util.Utils
@@ -26,12 +27,13 @@ object CoreNativeManager {
      *
      */
     fun initCoreEnv(context: Context?) {
+        if (context == null) return
         if (initialized.compareAndSet(false, true)) {
             try {
-                Seq.setContext(context?.applicationContext)
+                Seq.setContext(context.applicationContext)
                 val assetPath = Utils.userAssetPath(context)
-                val deviceId = Utils.getDeviceIdForXUDPBaseKey()
-                Libv2ray.initCoreEnv(assetPath, deviceId)
+                val key = XudpKey.load(context.noBackupFilesDir)
+                Libv2ray.initCoreEnv(assetPath, Base64.encodeToString(key, Base64.URL_SAFE or Base64.NO_PADDING or Base64.NO_WRAP))
                 LogUtil.i(AppConfig.TAG, "V2Ray core environment initialized successfully")
             } catch (e: Exception) {
                 LogUtil.e(AppConfig.TAG, "Failed to initialize V2Ray core environment", e)

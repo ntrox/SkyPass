@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">v2rayNG</string>
+    <string name="app_name" translatable="false">SkyPass</string>
     <string name="app_widget_name">Keçid</string>
     <string name="app_tile_name">Keçid</string>
     <string name="app_tile_first_use">Bu funksiyanı istifadə etməzdən əvvəl tətbiqə profil əlavə edin.</string>
@@ -576,4 +576,8 @@
     <string name="sub_info_traffic" translatable="false">%1$s / %2$s</string>
     <string name="sub_info_unlimited">Limitsiz</string>
 
+    <string name="skypass_enter_link">Abunəlik keçidini daxil edin</string>
+    <string name="skypass_welcome_hint">Şəxsi iShrimp abunəlik keçidini daxil edin və ya QR kodunu skan edin.</string>
+    <string name="skypass_connect">Qoşul</string>
+    <string name="skypass_disconnect">Ayır</string>
 </resources>

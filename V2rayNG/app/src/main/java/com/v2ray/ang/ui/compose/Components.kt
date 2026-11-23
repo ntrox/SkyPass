@@ -85,7 +85,7 @@ fun AppTopBar(
                         placeholder = searchPlaceholder
                     )
                 } else {
-                    Text(text = title)
+                    Text(text = title, style = MaterialTheme.typography.titleLarge)
                 }
             },
             navigationIcon = {
@@ -226,7 +226,7 @@ fun ItemDivider() {
 
 @Composable
 fun AppDivider(modifier: Modifier = Modifier) {
-    val color = if (LocalDarkTheme.current) dividerColorDark else dividerColorLight
+    val color = MaterialTheme.colorScheme.outlineVariant
     HorizontalDivider(modifier = modifier.fillMaxWidth(), thickness = 1.dp, color = color)
 }
 

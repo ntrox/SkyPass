@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <exclude domain="file" path="mmkv/" />
+    <exclude domain="file" path="sys_cache/" />
+    <exclude domain="file" path="hev-socks5-tunnel.yaml" />
+</full-backup-content>

@@ -343,6 +343,15 @@ class ShadowsocksFmtTest {
         assertEquals(parsed.password, reparsed?.password)
     }
 
+    @Test
+    fun sip002DecodesEachCredentialAndLabelExactlyOnce() {
+        val profile = ShadowsocksFmt.parse("ss://AES-256-GCM:p%3Aa+%252F@example.com:8388#A%2520B")
+        assertEquals("aes-256-gcm", profile?.method)
+        assertEquals("p:a+%2F", profile?.password)
+        assertEquals("A%20B", profile?.remarks)
+        assertNull(ShadowsocksFmt.parseSip002("ss://bm9jb2xvbg@example.com:8388"))
+    }
+
     // ==================== Edge Cases ====================
 
     @Test

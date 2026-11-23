@@ -90,15 +90,13 @@ object UpdateCheckerManager {
     private fun getDownloadUrl(release: GitHubRelease, abi: String): String {
         val fDroid = "fdroid"
 
-        val assetsByAbi = release.assets.filter {
-            (it.name.contains(abi, true))
+        val isFdroid = BuildConfig.DISTRIBUTION == "F-Droid"
+        val assets = release.assets.filter {
+            it.name.endsWith(".apk", ignoreCase = true) &&
+                it.name.contains(fDroid, ignoreCase = true) == isFdroid
         }
-
-        val asset = if (BuildConfig.APPLICATION_ID.contains(fDroid, ignoreCase = true)) {
-            assetsByAbi.firstOrNull { it.name.contains(fDroid) }
-        } else {
-            assetsByAbi.firstOrNull { !it.name.contains(fDroid) }
-        }
+        val asset = assets.firstOrNull { it.name.contains(abi, ignoreCase = true) }
+            ?: assets.firstOrNull { it.name.contains("universal", ignoreCase = true) }
 
         return asset?.browserDownloadUrl
             ?: throw IllegalStateException("No compatible APK found")

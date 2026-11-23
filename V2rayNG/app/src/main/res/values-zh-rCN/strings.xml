@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">v2rayNG</string>
+    <string name="app_name" translatable="false">SkyPass</string>
     <string name="app_widget_name">开关</string>
     <string name="app_tile_name">开关</string>
     <string name="app_tile_first_use">初次使用此功能请先用 APP 添加配置</string>
@@ -573,4 +573,8 @@
     <string name="sub_info_open_page">打开订阅信息页面</string>
     <string name="sub_info_unlimited">无限制</string>
 
+    <string name="skypass_enter_link">输入订阅链接</string>
+    <string name="skypass_welcome_hint">粘贴你的 iShrimp 订阅链接，或扫描订阅二维码。</string>
+    <string name="skypass_connect">连接</string>
+    <string name="skypass_disconnect">断开</string>
 </resources>

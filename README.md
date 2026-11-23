@@ -1,4 +1,37 @@
-# v2rayNG
+# SkyPass для Android
+
+SkyPass — форк [v2rayNG](https://github.com/2dust/v2rayNG/tree/740f0bace16f79de80b57b625258b8ffbed1ddfc) с интерфейсом Google Material 3 Expressive. Пакет `com.v2ray.ang.skypass` устанавливается рядом с v2rayNG. Минимальная версия — Android 7.0.
+
+## Подключить iShrimp
+
+1. В личном кабинете iShrimp скопируйте ссылку на подписку для клиента, совместимого с v2rayNG.
+2. При первом запуске нажмите **Ввести ссылку**, вставьте её и нажмите **Добавить подписку**. Для QR-кода используйте кнопку сканирования на том же экране.
+3. После загрузки выберите сервер, нажмите **Подключить** и разрешите Android создать VPN-соединение. Касание статуса запускает проверку связи. Для добавления следующих подписок доступны меню **+** на главном экране и раздел управления подписками.
+
+Личная ссылка вводится на устройстве. Профили и токены хранятся в приватных данных приложения. Google Material 3 Expressive применяется через общую Compose-тему в `ui/compose/Theme.kt`. Она поддерживает светлый и тёмный режимы и системные динамические цвета на Android 12 и новее.
+
+## Перенесённые исправления Chumpy
+
+| Изменение | Реализация в SkyPass |
+| --- | --- |
+| [Разбор SIP002](https://github.com/ChumpyXray/Chumpy/commit/f9f9515) | Декодирование частей логина после разделения, сохранение спецсимволов пароля, нормализация имени шифра и проверка формата. |
+| [Массивы ссылок и комментарии](https://github.com/ChumpyXray/Chumpy/commit/e0aa1fa) | Импорт JSON-массивов ссылок, в том числе с комментариями JSONC, из буфера, файла и ответа сервера подписки. |
+| [Ключ XUDP](https://github.com/ChumpyXray/Chumpy/commit/005805b) | Случайный 32-байтный ключ на установку. Процессы читают его под файловой блокировкой из каталога Android `noBackupFilesDir`. |
+| [Защита резервных копий](https://github.com/ChumpyXray/Chumpy/commit/15a1b74) | Файлы MMKV с данными подписок и служебные конфигурации исключены из автоматических резервных копий Android и переноса на другое устройство. Ручной экспорт доступен в приложении. |
+
+Лицензия исходного проекта — [GPL-3.0](LICENSE). Для адаптированных исправлений Chumpy сохранено [уведомление MIT](LICENSE-Chumpy).
+
+## Сборка
+
+Из корня выполните `git submodule update --init --recursive`. Для базовой ревизии нужен `libv2ray.aar` из [AndroidLibXrayLite v26.11.9](https://github.com/2dust/AndroidLibXrayLite/releases/tag/v26.11.9). Поместите его в `V2rayNG/app/libs/`. Соберите HEV с помощью `compile-hevtun.sh` и скопируйте каталоги ABI из `libs/` в `V2rayNG/app/libs/`. Версии JDK, SDK и NDK указаны в [сценарии сборки](.github/workflows/build.yml).
+
+Из `V2rayNG/` запустите `./gradlew :app:assemblePlaystoreDebug :app:testPlaystoreDebugUnitTest` (в Windows — `gradlew.bat`). Для релизного APK используйте `:app:assemblePlaystoreRelease` и подпишите результат Android SDK Build Tools. Для установки обновления поверх предыдущей версии требуется та же подпись.
+
+---
+
+## Документация исходного проекта
+
+### v2rayNG
 
 A V2Ray client for Android, support [Xray core](https://github.com/XTLS/Xray-core) and [v2fly core](https://github.com/v2fly/v2ray-core)
 

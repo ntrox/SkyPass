@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">v2rayNG</string>
+    <string name="app_name" translatable="false">SkyPass</string>
     <string name="app_widget_name">Kết nối ngay</string>
     <string name="app_tile_name">Kết nối ngay</string>
     <string name="app_tile_first_use">Vui lòng thêm một cấu hình vào v2rayNG để sử dụng!</string>
@@ -573,4 +573,8 @@
     <string name="sub_info_open_page">Mở trang thông tin đăng ký</string>
     <string name="sub_info_unlimited">Không giới hạn</string>
 
+    <string name="skypass_enter_link">Nhập liên kết đăng ký</string>
+    <string name="skypass_welcome_hint">Dán liên kết đăng ký iShrimp cá nhân hoặc quét mã QR của bạn.</string>
+    <string name="skypass_connect">Kết nối</string>
+    <string name="skypass_disconnect">Ngắt kết nối</string>
 </resources>

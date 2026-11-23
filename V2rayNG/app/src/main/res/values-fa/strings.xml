@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">v2rayNG</string>
+    <string name="app_name" translatable="false">SkyPass</string>
     <string name="app_widget_name">تعویض</string>
     <string name="app_tile_name">تعویض</string>
     <string name="app_tile_first_use">برای اولین استفاده از این قابلیت، لطفاً ابتدا از داخل برنامه یک سرور اضافه کنید</string>
@@ -575,4 +575,8 @@
     <string name="sub_info_open_page">باز کردن صفحه اطلاعات اشتراک</string>
     <string name="sub_info_unlimited">نامحدود</string>
 
+    <string name="skypass_enter_link">وارد کردن پیوند اشتراک</string>
+    <string name="skypass_welcome_hint">پیوند اشتراک شخصی iShrimp را وارد کنید یا کد QR آن را اسکن کنید.</string>
+    <string name="skypass_connect">اتصال</string>
+    <string name="skypass_disconnect">قطع اتصال</string>
 </resources>
