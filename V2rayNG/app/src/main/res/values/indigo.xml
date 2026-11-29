@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="indigo_brand" translatable="false">Indigo</string>
+    <string name="indigo_servers">Servers</string>
+    <string name="indigo_paste">Add from clipboard</string>
+    <string name="indigo_search">Search by country or city…</string>
+    <string name="indigo_no_results">No servers found</string>
+    <string name="indigo_unreachable">Unreachable</string>
+</resources>

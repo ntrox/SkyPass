@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="indigo_servers">Serverlər</string>
+    <string name="indigo_paste">Mübadilə buferindən əlavə et</string>
+    <string name="indigo_search">Ölkə və ya şəhərə görə axtar…</string>
+    <string name="indigo_no_results">Server tapılmadı</string>
+    <string name="indigo_unreachable">Əlçatan deyil</string>
+</resources>

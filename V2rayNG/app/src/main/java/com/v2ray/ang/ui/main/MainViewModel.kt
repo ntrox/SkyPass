@@ -1,6 +1,8 @@
 package com.v2ray.ang.ui.main
 
 import android.app.Application
+import android.graphics.BitmapFactory
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -33,6 +35,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -86,6 +94,32 @@ class MainViewModel(
         )
     )
     val uiState: StateFlow<MainUiState> = _uiState.asStateFlow()
+
+    private val pickerQuery = MutableStateFlow("")
+
+    internal val indigoArtwork by lazy {
+        flow {
+            fun decode(id: Int) = BitmapFactory.decodeResource(application.resources, id).asImageBitmap()
+            emit(IndigoArtwork(decode(R.drawable.indigo_glass_off), decode(R.drawable.indigo_glass_on),
+                decode(R.drawable.indigo_bolt), decode(R.drawable.indigo_connected)))
+        }.flowOn(ioDispatcher).stateIn(viewModelScope, SharingStarted.Lazily, null)
+    }
+
+    internal val indigoHome by lazy {
+        channelFlow {
+            uiState.map { it.groups }.distinctUntilChanged().collectLatest { groups ->
+                if (groups.isEmpty()) {
+                    send(IndigoHomeState(loading = false))
+                    return@collectLatest
+                }
+                val groupRows = combine(groups.map { serverGroupState(it.id) }) { it.toList() }
+                combine(uiState, groupRows, pickerQuery) { main, rows, query ->
+                    projectIndigoHome(groups, rows, main.selectedGroupId, main.selectedGuid, query)
+                }.collect { send(it) }
+            }
+        }.flowOn(defaultDispatcher)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), IndigoHomeState())
+    }
 
     // ---------- Keyword filtering ----------
     @Volatile
@@ -291,6 +325,7 @@ class MainViewModel(
             is MainAction.SelectServer -> updateSelectedGuid(action.guid)
             is MainAction.RemoveServer -> removeServerAndRefresh(action.guid)
             is MainAction.Search -> filterConfig(action.query)
+            is MainAction.SearchPicker -> pickerQuery.value = action.query
             is MainAction.ImportBatchConfig -> importBatchConfig(action.configText)
             MainAction.LocateHandled -> consumeLocateTarget()
             is MainAction.ShareQRCode -> {

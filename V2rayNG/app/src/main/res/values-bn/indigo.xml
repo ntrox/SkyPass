@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="indigo_servers">সার্ভার</string>
+    <string name="indigo_paste">ক্লিপবোর্ড থেকে যোগ করুন</string>
+    <string name="indigo_search">দেশ বা শহর দিয়ে খুঁজুন…</string>
+    <string name="indigo_no_results">কোনো সার্ভার পাওয়া যায়নি</string>
+    <string name="indigo_unreachable">সংযোগ করা যাচ্ছে না</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="indigo_servers">服务器</string>
+    <string name="indigo_paste">从剪贴板添加</string>
+    <string name="indigo_search">按国家或城市搜索…</string>
+    <string name="indigo_no_results">未找到服务器</string>
+    <string name="indigo_unreachable">无法连接</string>
+</resources>

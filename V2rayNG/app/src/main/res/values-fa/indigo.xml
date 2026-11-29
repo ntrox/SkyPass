@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="indigo_servers">سرورها</string>
+    <string name="indigo_paste">افزودن از کلیپ‌بورد</string>
+    <string name="indigo_search">جستجو بر اساس کشور یا شهر…</string>
+    <string name="indigo_no_results">سروری پیدا نشد</string>
+    <string name="indigo_unreachable">دسترس‌ناپذیر</string>
+</resources>

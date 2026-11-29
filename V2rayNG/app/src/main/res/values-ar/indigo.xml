@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="indigo_servers">الخوادم</string>
+    <string name="indigo_paste">إضافة من الحافظة</string>
+    <string name="indigo_search">البحث حسب البلد أو المدينة…</string>
+    <string name="indigo_no_results">لم يتم العثور على خوادم</string>
+    <string name="indigo_unreachable">يتعذر الاتصال</string>
+</resources>
