@@ -1,6 +1,6 @@
 # SkyPass для Android
 
-SkyPass — форк [v2rayNG](https://github.com/2dust/v2rayNG/tree/740f0bace16f79de80b57b625258b8ffbed1ddfc) с интерфейсом Google Material 3 Expressive. Пакет `com.v2ray.ang.skypass` устанавливается рядом с v2rayNG. Минимальная версия — Android 7.0.
+SkyPass — форк [v2rayNG](https://github.com/2dust/v2rayNG/tree/30431ec2c79051c1ee07f2666eae601771ebb31e) 2.4.3 с интерфейсом Google Material 3 Expressive и домашним экраном Indigo. Пакет `com.v2ray.ang.skypass` устанавливается рядом с v2rayNG. Минимальная версия — Android 7.0; для Android TV есть отдельный интерфейс.
 
 ## Подключить iShrimp
 
@@ -8,7 +8,13 @@ SkyPass — форк [v2rayNG](https://github.com/2dust/v2rayNG/tree/740f0bace16
 2. При первом запуске нажмите **Ввести ссылку**, вставьте её и нажмите **Добавить подписку**. Для QR-кода используйте кнопку сканирования на том же экране.
 3. После загрузки выберите сервер, нажмите **Подключить** и разрешите Android создать VPN-соединение. Касание статуса запускает проверку связи. Для добавления следующих подписок доступны меню **+** на главном экране и раздел управления подписками.
 
-Личная ссылка вводится на устройстве. Профили и токены хранятся в приватных данных приложения. Google Material 3 Expressive применяется через общую Compose-тему в `ui/compose/Theme.kt`. Она поддерживает светлый и тёмный режимы и системные динамические цвета на Android 12 и новее.
+Личная ссылка вводится на устройстве. Профили и токены хранятся в приватных данных приложения. Google Material 3 Expressive применяется через общую Compose-тему в `ui/mobile/compose/Theme.kt`. Она поддерживает светлый и тёмный режимы и системные динамические цвета на Android 12 и новее.
+
+## Домашний экран
+
+При запуске открывается экран Indigo: кнопка подключения на графическом фоне, шторка с текущим сервером и поиск по серверам. Нажатие на название «Indigo» открывает управление профилями и подписками, а пустое состояние предлагает вставить ссылку из буфера или добавить подписку.
+
+Экраны приложения собраны на Compose и Material 3 и находятся в `ui/mobile` и `vm`; для телевизоров используется отдельный интерфейс в `ui/tv`.
 
 ## Перенесённые исправления Chumpy
 
@@ -23,9 +29,17 @@ SkyPass — форк [v2rayNG](https://github.com/2dust/v2rayNG/tree/740f0bace16
 
 ## Сборка
 
-Из корня выполните `git submodule update --init --recursive`. Для базовой ревизии нужен `libv2ray.aar` из [AndroidLibXrayLite v26.11.9](https://github.com/2dust/AndroidLibXrayLite/releases/tag/v26.11.9). Поместите его в `V2rayNG/app/libs/`. Соберите HEV с помощью `compile-hevtun.sh` и скопируйте каталоги ABI из `libs/` в `V2rayNG/app/libs/`. Версии JDK, SDK и NDK указаны в [сценарии сборки](.github/workflows/build.yml).
+Из корня выполните `git submodule update --init --recursive`. Для базовой ревизии нужен `libv2ray.aar` из [AndroidLibXrayLite v26.11.26](https://github.com/2dust/AndroidLibXrayLite/releases/tag/v26.11.26). Поместите его в `V2rayNG/app/libs/`. Соберите HEV 2.20.0 с помощью `compile-hevtun.sh` и скопируйте каталоги ABI из `libs/` в `V2rayNG/app/libs/`. Версии JDK 21, SDK 37.1 и NDK 30.0.16248370 указаны в [сценарии сборки](.github/workflows/build.yml).
 
 Из `V2rayNG/` запустите `./gradlew :app:assemblePlaystoreDebug :app:testPlaystoreDebugUnitTest` (в Windows — `gradlew.bat`). Для релизного APK используйте `:app:assemblePlaystoreRelease` и подпишите результат Android SDK Build Tools. Для установки обновления поверх предыдущей версии требуется та же подпись.
+
+## История версий
+
+| Версия | Основа | Изменения |
+| --- | --- | --- |
+| 2.4.3 | v2rayNG `30431ec2` | Синхронизация с upstream: интерфейс Android TV, транспорт xdrive, настройки DNS, пакеты `ui/mobile` и `vm`. |
+| 2.4.1 | v2rayNG `740f0bac` | Домашний экран Indigo и выбор сервера из макета Figma. |
+| 2.4.0 | v2rayNG `740f0bac` | Material 3 Expressive, исправления Chumpy. |
 
 ---
 
