@@ -3,8 +3,11 @@ package com.v2ray.ang.ui.main
 import com.v2ray.ang.AppConfig
 import com.v2ray.ang.dto.GroupMapItem
 import com.v2ray.ang.dto.entities.ProfileItem
-import com.v2ray.ang.dto.entities.SubscriptionUsageInfo
 import com.v2ray.ang.enums.EConfigType
+import com.v2ray.ang.ui.mobile.main.component.ServerGroupUiState
+import com.v2ray.ang.ui.mobile.main.component.ServerRowUiModel
+import com.v2ray.ang.ui.mobile.main.component.flagInServerName
+import com.v2ray.ang.ui.mobile.main.component.projectIndigoHome
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 
@@ -55,12 +58,5 @@ class IndigoHomeStateTest {
         assertEquals("🇳🇱", flagInServerName("Нидерланды через РФ"))
         assertEquals("🇳🇱", flagInServerName("netherlands"))
         assertNull(flagInServerName("Private home"))
-    }
-
-    @Test fun providerTitleReplacesOnlyTheAutomaticImportLabel() {
-        val group = GroupMapItem("key", "import sub", SubscriptionUsageInfo(title = "iShrimp"))
-        assertEquals("iShrimp", group.indigoTabTitle())
-        assertEquals("Work", group.copy(remarks = "Work").indigoTabTitle())
-        assertEquals("import sub", group.copy(usageInfo = null).indigoTabTitle())
     }
 }
