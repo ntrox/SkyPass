@@ -597,8 +597,6 @@
     <string name="action_more">Ещё</string>
     <string name="action_clear">Очистить</string>
     <string name="connection_connected_tv">Соединено</string>
-    <string name="skypass_enter_link">Ввести ссылку</string>
-    <string name="skypass_welcome_hint">Вставьте личную ссылку подписки iShrimp или отсканируйте её QR-код.</string>
     <string name="skypass_connect">Подключить</string>
     <string name="skypass_disconnect">Отключить</string>
 </resources>

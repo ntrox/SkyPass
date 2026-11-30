@@ -594,8 +594,6 @@
     <string name="action_more">More</string>
     <string name="action_clear">Clear</string>
     <string name="connection_connected_tv">Connected</string>
-    <string name="skypass_enter_link">Enter a subscription link</string>
-    <string name="skypass_welcome_hint">Use your personal iShrimp subscription link or scan its QR code.</string>
     <string name="skypass_connect">Connect</string>
     <string name="skypass_disconnect">Disconnect</string>
 </resources>

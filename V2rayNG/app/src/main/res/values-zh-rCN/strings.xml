@@ -591,8 +591,6 @@
     <string name="action_more">更多</string>
     <string name="action_clear">清除</string>
     <string name="connection_connected_tv">已连接</string>
-    <string name="skypass_enter_link">输入订阅链接</string>
-    <string name="skypass_welcome_hint">粘贴你的 iShrimp 订阅链接，或扫描订阅二维码。</string>
     <string name="skypass_connect">连接</string>
     <string name="skypass_disconnect">断开</string>
 </resources>

@@ -601,8 +601,6 @@
     <string name="action_more">المزيد</string>
     <string name="action_clear">مسح</string>
     <string name="connection_connected_tv">متصل</string>
-    <string name="skypass_enter_link">إدخال رابط الاشتراك</string>
-    <string name="skypass_welcome_hint">أدخل رابط اشتراكك الشخصي في iShrimp أو امسح رمز QR الخاص به.</string>
     <string name="skypass_connect">اتصال</string>
     <string name="skypass_disconnect">قطع الاتصال</string>
 </resources>

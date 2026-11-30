@@ -595,8 +595,6 @@
     <string name="action_more">Daha çox</string>
     <string name="action_clear">Təmizlə</string>
     <string name="connection_connected_tv">Qoşuldu</string>
-    <string name="skypass_enter_link">Abunəlik keçidini daxil edin</string>
-    <string name="skypass_welcome_hint">Şəxsi iShrimp abunəlik keçidini daxil edin və ya QR kodunu skan edin.</string>
     <string name="skypass_connect">Qoşul</string>
     <string name="skypass_disconnect">Ayır</string>
 </resources>

@@ -593,8 +593,6 @@
     <string name="action_more">بیشتر</string>
     <string name="action_clear">پاک کردن</string>
     <string name="connection_connected_tv">متصل است</string>
-    <string name="skypass_enter_link">وارد کردن پیوند اشتراک</string>
-    <string name="skypass_welcome_hint">پیوند اشتراک شخصی iShrimp را وارد کنید یا کد QR آن را اسکن کنید.</string>
     <string name="skypass_connect">اتصال</string>
     <string name="skypass_disconnect">قطع اتصال</string>
 </resources>

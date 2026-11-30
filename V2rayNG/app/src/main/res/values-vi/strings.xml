@@ -591,8 +591,6 @@
     <string name="action_more">Thêm</string>
     <string name="action_clear">Xoá</string>
     <string name="connection_connected_tv">Đã kết nối</string>
-    <string name="skypass_enter_link">Nhập liên kết đăng ký</string>
-    <string name="skypass_welcome_hint">Dán liên kết đăng ký iShrimp cá nhân hoặc quét mã QR của bạn.</string>
     <string name="skypass_connect">Kết nối</string>
     <string name="skypass_disconnect">Ngắt kết nối</string>
 </resources>
