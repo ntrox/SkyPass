@@ -1,5 +1,5 @@
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@color/skypass_launcher_background" />
-    <foreground><inset android:drawable="@drawable/ic_skypass" android:inset="23%" /></foreground>
-    <monochrome><inset android:drawable="@drawable/ic_skypass" android:inset="23%" /></monochrome>
+    <foreground android:drawable="@drawable/ic_skypass_launcher_art" />
+    <monochrome android:drawable="@drawable/ic_skypass_launcher_mono" />
 </adaptive-icon>
