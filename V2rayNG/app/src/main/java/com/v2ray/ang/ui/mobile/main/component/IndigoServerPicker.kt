@@ -44,13 +44,16 @@ import com.v2ray.ang.ui.mobile.main.MainAction
 @Composable
 internal fun IndigoPaste(onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onClick),
-        horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically) {
-        Canvas(Modifier.size(24.dp)) {
-            drawLine(Color.White, Offset(center.x, 0f), Offset(center.x, size.height), 1.dp.toPx())
-            drawLine(Color.White, Offset(0f, center.y), Offset(size.width, center.y), 1.dp.toPx())
+        Canvas(Modifier.size(40.dp)) {
+            val arm = 12.dp.toPx()
+            val line = Color(0xFFD9D9D9)
+            drawLine(line, center - Offset(arm, 0f), center + Offset(arm, 0f), 2.dp.toPx())
+            drawLine(line, center - Offset(0f, arm), center + Offset(0f, arm), 2.dp.toPx())
         }
-        Text(stringResource(R.string.indigo_paste), color = Color.White, fontSize = 16.sp, fontFamily = IndigoFont)
+        Text(stringResource(R.string.indigo_paste), color = Color.White, fontSize = 16.sp,
+            fontFamily = IndigoFont, fontWeight = FontWeight.Medium)
     }
 }
 
@@ -93,6 +96,7 @@ internal fun IndigoServerPicker(
     query: String,
     onQuery: (String) -> Unit,
     onAction: (MainAction) -> Unit,
+    wide: Boolean,
     select: (String) -> Unit,
 ) {
     LazyColumn(Modifier.fillMaxSize().navigationBarsPadding().imePadding(),
@@ -104,7 +108,7 @@ internal fun IndigoServerPicker(
                 Spacer(Modifier.height(24.dp))
                 val hint = stringResource(R.string.indigo_search)
                 val field = RoundedCornerShape(16.dp)
-                BasicTextField(query, onQuery, Modifier.fillMaxWidth().padding(horizontal = 24.dp)
+                BasicTextField(query, onQuery, Modifier.padding(horizontal = 24.dp).widthIn(max = 327.dp).fillMaxWidth()
                     .heightIn(min = 52.dp).clip(field).background(Color.White.copy(alpha = .10f))
                     .border(1.dp, Color.White, field).semantics { contentDescription = hint },
                     singleLine = true, keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
@@ -119,7 +123,8 @@ internal fun IndigoServerPicker(
                         }
                     })
                 Spacer(Modifier.height(24.dp))
-                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).selectableGroup()) {
+                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).fillMaxWidth().selectableGroup(),
+                    horizontalArrangement = if (wide) Arrangement.Center else Arrangement.Start) {
                     home.groups.forEach { group -> key(group.id) {
                         val selected = group.id == home.groupId
                         Column(Modifier.width(IntrinsicSize.Max).selectable(selected = selected, role = Role.Tab,
@@ -131,11 +136,12 @@ internal fun IndigoServerPicker(
                                     fontSize = 16.sp, fontWeight = FontWeight.Medium)
                             }
                             Spacer(Modifier.fillMaxWidth().height(3.dp)
-                                .background(if (selected) Color(0xFFFA48CD) else Color.Transparent))
+                                .background(if (selected) Color(0xFFC365E3) else Color.Transparent))
                         }
                     } }
                 }
-                Spacer(Modifier.height(14.dp))
+                Spacer(Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = .50f)))
+                Spacer(Modifier.height(if (wide) 24.dp else 14.dp))
             }
         }
         if (home.matches.isEmpty() && !home.loading) {

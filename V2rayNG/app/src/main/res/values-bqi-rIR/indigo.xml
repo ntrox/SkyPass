@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="indigo_servers">سِروِرَل</string>
-    <string name="indigo_paste">اِضافه زِ حافظهٔ کُپی</string>
+    <string name="indigo_paste">اِشتراک زِ حافظهٔ کُپی اِضافه کُن</string>
     <string name="indigo_search">بِگَرد پی کشور یا شَهر…</string>
     <string name="indigo_no_results">سِروِری پیدا نَبی</string>
     <string name="indigo_unreachable">دَسترِسی نِداره</string>

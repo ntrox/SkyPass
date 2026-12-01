@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="indigo_servers">Máy chủ</string>
-    <string name="indigo_paste">Thêm từ bộ nhớ tạm</string>
+    <string name="indigo_paste">Thêm gói đăng ký từ bộ nhớ tạm</string>
     <string name="indigo_search">Tìm theo quốc gia hoặc thành phố…</string>
     <string name="indigo_no_results">Không tìm thấy máy chủ</string>
     <string name="indigo_unreachable">Không thể kết nối</string>

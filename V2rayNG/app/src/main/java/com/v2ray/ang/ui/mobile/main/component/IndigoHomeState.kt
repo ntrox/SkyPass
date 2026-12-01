@@ -5,7 +5,14 @@ import androidx.compose.ui.graphics.ImageBitmap
 import com.v2ray.ang.AppConfig
 import com.v2ray.ang.dto.GroupMapItem
 
-internal data class IndigoArtwork(val off: ImageBitmap, val on: ImageBitmap, val bolt: ImageBitmap, val dots: ImageBitmap)
+internal data class IndigoArtwork(
+    val waveOff: ImageBitmap,
+    val waveOn: ImageBitmap,
+    val glassOff: ImageBitmap,
+    val glassOn: ImageBitmap,
+    val bolt: ImageBitmap,
+    val dots: ImageBitmap,
+)
 
 internal fun GroupMapItem.indigoTabTitle(): String = remarks
 

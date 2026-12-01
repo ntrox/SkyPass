@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="indigo_servers">Серверы</string>
-    <string name="indigo_paste">Добавить из буфера</string>
+    <string name="indigo_paste">Добавить подписку из буфера</string>
     <string name="indigo_search">Найти по стране или городу...</string>
     <string name="indigo_no_results">Серверы не найдены</string>
     <string name="indigo_unreachable">Недоступен</string>
