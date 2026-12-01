@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.os.Build
+import android.os.SystemClock
 import androidx.annotation.RequiresApi
 import androidx.core.app.NotificationCompat
 import com.v2ray.ang.AppConfig
@@ -18,10 +19,11 @@ import com.v2ray.ang.extension.delay
 import com.v2ray.ang.extension.toSpeedString
 import com.v2ray.ang.helper.NotificationHelper
 import com.v2ray.ang.ui.mobile.main.MainActivity
-import com.v2ray.ang.util.LogUtil
+import com.v2ray.ang.util.flagInServerName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlin.math.min
@@ -34,25 +36,31 @@ object NotificationManager {
     private const val NOTIFICATION_ICON_THRESHOLD = 3000
     private const val QUERY_INTERVAL_MS = 3000L
 
-    private var lastQueryTime = 0L
     private var mBuilder: NotificationCompat.Builder? = null
-    private var speedNotificationJob: Job? = null
+    private var speedNotificationScope: CoroutineScope? = null
+    private var serverFlag: String? = null
     private var mNotificationManager: NotificationManager? = null
 
     /**
      * Starts the speed notification.
-     * @param currentConfig The current profile configuration.
      */
+    @Synchronized
     fun startSpeedNotification() {
-        if (MmkvManager.decodeSettingsBool(AppConfig.PREF_SPEED_ENABLED) != true) return
-        if (speedNotificationJob != null || CoreServiceManager.isRunning() == false) return
+        if (!MmkvManager.decodeSettingsBool(AppConfig.PREF_SPEED_ENABLED, AppConfig.DEFAULT_SPEED_ENABLED)) return
+        if (speedNotificationScope != null || !CoreServiceManager.isRunning()) return
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        speedNotificationScope = scope
 
-        var lastZeroSpeed = false
-
-        speedNotificationJob = CoroutineScope(Dispatchers.IO).launch {
+        scope.launch {
+            // The core resets counters on read. Discard bytes from before this sampling window.
+            CoreServiceManager.queryAllOutboundTrafficStats()
+            var lastSampleTime = SystemClock.elapsedRealtime()
+            var lastZeroSpeed = false
             while (isActive) {
-                lastZeroSpeed = updateSpeedNotificationOnce(lastZeroSpeed)
                 delay(QUERY_INTERVAL_MS)
+                val sampleTime = SystemClock.elapsedRealtime()
+                lastZeroSpeed = updateSpeedNotificationOnce(scope, lastZeroSpeed, (sampleTime - lastSampleTime) / 1000.0)
+                lastSampleTime = sampleTime
             }
         }
     }
@@ -61,11 +69,14 @@ object NotificationManager {
      * Shows the notification.
      * @param currentConfig The current profile configuration.
      */
+    @Synchronized
     fun showNotification(currentConfig: ProfileItem?) {
         val service = getService() ?: return
-
-        // Reset last query time to avoid querying stats too soon after showing the notification
-        lastQueryTime = System.currentTimeMillis()
+        speedNotificationScope?.cancel()
+        speedNotificationScope = null
+        val profileName = currentConfig?.remarks?.takeIf { it.isNotBlank() } ?: service.getString(R.string.app_name)
+        serverFlag = flagInServerName(profileName)
+        val title = serverFlag?.takeUnless { profileName.startsWith(it) }?.let { "$it $profileName" } ?: profileName
 
         val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
 
@@ -93,7 +104,7 @@ object NotificationManager {
 
         mBuilder = NotificationCompat.Builder(service, channelId)
             .setSmallIcon(R.drawable.ic_stat_name)
-            .setContentTitle(currentConfig?.remarks ?: service.getString(R.string.app_name))
+            .setContentTitle(title)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setOngoing(true)
             .setShowWhen(false)
@@ -120,6 +131,7 @@ object NotificationManager {
      * return early. A duplicate startForegroundService call still requires the service
      * to enter foreground state promptly, even when the core is already running.
      */
+    @Synchronized
     fun ensureForeground() {
         val service = getService() ?: return
         val notification = mBuilder?.build()
@@ -129,24 +141,25 @@ object NotificationManager {
     /**
      * Cancels the notification.
      */
+    @Synchronized
     fun cancelNotification() {
-        val service = getService() ?: return
-        service.stopForeground(Service.STOP_FOREGROUND_REMOVE)
-
+        speedNotificationScope?.cancel()
+        speedNotificationScope = null
+        getService()?.stopForeground(Service.STOP_FOREGROUND_REMOVE)
         mBuilder = null
-        speedNotificationJob?.cancel()
-        speedNotificationJob = null
+        serverFlag = null
         mNotificationManager = null
     }
 
     /**
      * Stops the speed notification.
      */
+    @Synchronized
     fun stopSpeedNotification() {
-        speedNotificationJob?.let {
+        speedNotificationScope?.let {
             it.cancel()
-            speedNotificationJob = null
-            updateNotification("", 0, 0)
+            speedNotificationScope = null
+            updateNotification(null, null, null, 0, 0)
         }
     }
 
@@ -177,19 +190,29 @@ object NotificationManager {
      * @param proxyTraffic The proxy traffic.
      * @param directTraffic The direct traffic.
      */
-    private fun updateNotification(contentText: String?, proxyTraffic: Long, directTraffic: Long) {
-        if (mBuilder != null) {
-            if (proxyTraffic < NOTIFICATION_ICON_THRESHOLD && directTraffic < NOTIFICATION_ICON_THRESHOLD) {
-                mBuilder?.setSmallIcon(R.drawable.ic_stat_name)
-            } else if (proxyTraffic > directTraffic) {
-                mBuilder?.setSmallIcon(R.drawable.ic_stat_proxy)
-            } else {
-                mBuilder?.setSmallIcon(R.drawable.ic_stat_direct)
-            }
-            mBuilder?.setStyle(NotificationCompat.BigTextStyle().bigText(contentText))
-            mBuilder?.setContentText(contentText)
-            getNotificationManager()?.notify(NOTIFICATION_ID, mBuilder?.build())
+    @Synchronized
+    private fun updateNotification(
+        scope: CoroutineScope?,
+        contentText: String?,
+        downloadBytesPerSecond: Long?,
+        proxyTraffic: Long,
+        directTraffic: Long,
+    ) {
+        if (scope != speedNotificationScope) return
+        val builder = mBuilder ?: return
+        val icon = when {
+            proxyTraffic < NOTIFICATION_ICON_THRESHOLD && directTraffic < NOTIFICATION_ICON_THRESHOLD -> R.drawable.ic_stat_name
+            proxyTraffic > directTraffic -> R.drawable.ic_stat_proxy
+            else -> R.drawable.ic_stat_direct
         }
+        val shortText = liveStatusText(serverFlag, downloadBytesPerSecond)
+        builder
+            .setSmallIcon(icon)
+            .setStyle(contentText?.let { NotificationCompat.BigTextStyle().bigText(it) })
+            .setContentText(downloadBytesPerSecond?.let { "${it.toSpeedString()} ↓" })
+            .setRequestPromotedOngoing(shortText != null)
+            .setShortCriticalText(shortText)
+        getNotificationManager()?.notify(NOTIFICATION_ID, builder.build())
     }
 
     /**
@@ -227,17 +250,12 @@ object NotificationManager {
      * @param lastZeroSpeed The previous zero speed state.
      * @return The current zero speed state.
      */
-    private fun updateSpeedNotificationOnce(lastZeroSpeed: Boolean): Boolean {
-        val queryTime = System.currentTimeMillis()
-        val sinceLastQueryIn = (queryTime - lastQueryTime)
-
-        // If the query interval is too short, skip this round to avoid excessive CPU usage
-        if (sinceLastQueryIn < QUERY_INTERVAL_MS) {
-            LogUtil.w(AppConfig.TAG, "Query interval too short: ${sinceLastQueryIn}ms, skipping")
-            lastQueryTime = queryTime
-            return lastZeroSpeed
-        }
-        val sinceLastQueryInSeconds = sinceLastQueryIn / 1000.0
+    private fun updateSpeedNotificationOnce(
+        scope: CoroutineScope,
+        lastZeroSpeed: Boolean,
+        elapsedSeconds: Double,
+    ): Boolean {
+        if (elapsedSeconds <= 0.0) return lastZeroSpeed
 
         var proxyUplink = 0L
         var proxyDownlink = 0L
@@ -270,18 +288,17 @@ object NotificationManager {
             val text = StringBuilder()
             appendSpeedString(
                 text, AppConfig.TAG_PROXY,
-                proxyUplink / sinceLastQueryInSeconds,
-                proxyDownlink / sinceLastQueryInSeconds
+                proxyUplink / elapsedSeconds,
+                proxyDownlink / elapsedSeconds
             )
 
             appendSpeedString(
                 text, AppConfig.TAG_DIRECT,
-                directUplink / sinceLastQueryInSeconds,
-                directDownlink / sinceLastQueryInSeconds
+                directUplink / elapsedSeconds,
+                directDownlink / elapsedSeconds
             )
-            updateNotification(text.toString(), proxyTotal, directTotal)
+            updateNotification(scope, text.toString(), (proxyDownlink / elapsedSeconds).toLong(), proxyTotal, directTotal)
         }
-        lastQueryTime = queryTime
         return zeroSpeed
     }
 

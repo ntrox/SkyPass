@@ -1,6 +1,9 @@
 package com.v2ray.ang.ui.mobile.main
 
+import android.app.StatusBarManager
+import android.content.ComponentName
 import android.content.Intent
+import android.graphics.drawable.Icon
 import android.net.VpnService
 import android.os.Build
 import android.os.Bundle
@@ -9,6 +12,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.runtime.Composable
+import androidx.core.content.ContextCompat
 import com.v2ray.ang.AppConfig
 import com.v2ray.ang.R
 import com.v2ray.ang.core.LauncherManager
@@ -18,6 +22,7 @@ import com.v2ray.ang.enums.PermissionType
 import com.v2ray.ang.extension.toast
 import com.v2ray.ang.handler.SettingsChangeManager
 import com.v2ray.ang.handler.SettingsManager
+import com.v2ray.ang.service.QSTileService
 import com.v2ray.ang.ui.mobile.AboutActivity
 import com.v2ray.ang.ui.mobile.BackupActivity
 import com.v2ray.ang.ui.mobile.base.HelperBaseComponentActivity
@@ -140,6 +145,10 @@ open class MainActivity : HelperBaseComponentActivity() {
             MainDestination.Routing -> Intent(this, RoutingSettingActivity::class.java)
             MainDestination.UserAssets -> Intent(this, UserAssetActivity::class.java)
             MainDestination.Settings -> Intent(this, SettingsActivity::class.java)
+            MainDestination.AddQuickSettingsTile -> {
+                requestQuickSettingsTile()
+                return
+            }
             MainDestination.Logcat -> Intent(this, LogcatActivity::class.java)
             MainDestination.CheckUpdate -> Intent(this, CheckUpdateActivity::class.java)
             MainDestination.BackupRestore -> Intent(this, BackupActivity::class.java)
@@ -153,6 +162,34 @@ open class MainActivity : HelperBaseComponentActivity() {
             }
         }
         settingsActivityLauncher.launch(intent)
+    }
+
+    private fun requestQuickSettingsTile() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            toast(R.string.indigo_add_tile_manual)
+            return
+        }
+        val statusBar = getSystemService(StatusBarManager::class.java)
+        if (statusBar == null) {
+            toast(R.string.indigo_add_tile_manual)
+            return
+        }
+        statusBar.requestAddTileService(
+            ComponentName(this, QSTileService::class.java),
+            getText(R.string.app_name),
+            Icon.createWithResource(this, R.drawable.ic_stat_name),
+            ContextCompat.getMainExecutor(this),
+        ) { result ->
+            when (result) {
+                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED,
+                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_NOT_ADDED -> Unit
+                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED -> toast(R.string.indigo_tile_added)
+                else -> {
+                    LogUtil.w(AppConfig.TAG, "Quick Settings tile request failed: $result")
+                    toast(R.string.indigo_add_tile_manual)
+                }
+            }
+        }
     }
 
     private fun handleFabAction() {

@@ -5,4 +5,7 @@
     <string name="indigo_search">依國家或城市搜尋…</string>
     <string name="indigo_no_results">找不到伺服器</string>
     <string name="indigo_unreachable">無法連線</string>
+    <string name="indigo_add_tile">加入 SkyPass 功能塊</string>
+    <string name="indigo_add_tile_manual">開啟快速設定，輕觸編輯，然後加入 SkyPass。</string>
+    <string name="indigo_tile_added">快速設定中已有 SkyPass 功能塊。</string>
 </resources>

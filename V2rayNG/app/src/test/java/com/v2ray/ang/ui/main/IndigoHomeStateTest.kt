@@ -6,7 +6,7 @@ import com.v2ray.ang.dto.entities.ProfileItem
 import com.v2ray.ang.enums.EConfigType
 import com.v2ray.ang.ui.mobile.main.component.ServerGroupUiState
 import com.v2ray.ang.ui.mobile.main.component.ServerRowUiModel
-import com.v2ray.ang.ui.mobile.main.component.flagInServerName
+import com.v2ray.ang.util.flagInServerName
 import com.v2ray.ang.ui.mobile.main.component.projectIndigoHome
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test

@@ -5,4 +5,7 @@
     <string name="indigo_search">بِگَرد پی کشور یا شَهر…</string>
     <string name="indigo_no_results">سِروِری پیدا نَبی</string>
     <string name="indigo_unreachable">دَسترِسی نِداره</string>
+    <string name="indigo_add_tile">کاشی SkyPass نِ اِضافه کُن</string>
+    <string name="indigo_add_tile_manual">تنظیمات تیز نِ واز کُن، ویرایش نِ بَزَن و SkyPass نِ اِضافه کُن.</string>
+    <string name="indigo_tile_added">کاشی SkyPass هیم‌سَه تو تنظیمات تیز هِ.</string>
 </resources>

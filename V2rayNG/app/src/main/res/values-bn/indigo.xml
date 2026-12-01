@@ -5,4 +5,7 @@
     <string name="indigo_search">দেশ বা শহর দিয়ে খুঁজুন…</string>
     <string name="indigo_no_results">কোনো সার্ভার পাওয়া যায়নি</string>
     <string name="indigo_unreachable">সংযোগ করা যাচ্ছে না</string>
+    <string name="indigo_add_tile">SkyPass টাইল যোগ করুন</string>
+    <string name="indigo_add_tile_manual">দ্রুত সেটিংস খুলে সম্পাদনা চাপুন, তারপর SkyPass যোগ করুন।</string>
+    <string name="indigo_tile_added">SkyPass টাইল দ্রুত সেটিংসে আগে থেকেই আছে।</string>
 </resources>

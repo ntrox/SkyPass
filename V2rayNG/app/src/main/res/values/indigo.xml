@@ -6,4 +6,7 @@
     <string name="indigo_search">Search by country or city…</string>
     <string name="indigo_no_results">No servers found</string>
     <string name="indigo_unreachable">Unreachable</string>
+    <string name="indigo_add_tile">Add SkyPass tile</string>
+    <string name="indigo_add_tile_manual">Open Quick Settings, tap Edit, then add SkyPass.</string>
+    <string name="indigo_tile_added">The SkyPass tile is already in Quick Settings.</string>
 </resources>

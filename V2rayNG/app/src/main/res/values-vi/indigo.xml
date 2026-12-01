@@ -5,4 +5,7 @@
     <string name="indigo_search">Tìm theo quốc gia hoặc thành phố…</string>
     <string name="indigo_no_results">Không tìm thấy máy chủ</string>
     <string name="indigo_unreachable">Không thể kết nối</string>
+    <string name="indigo_add_tile">Thêm ô SkyPass</string>
+    <string name="indigo_add_tile_manual">Mở Cài đặt nhanh, nhấn Chỉnh sửa rồi thêm SkyPass.</string>
+    <string name="indigo_tile_added">Ô SkyPass đã có trong Cài đặt nhanh.</string>
 </resources>

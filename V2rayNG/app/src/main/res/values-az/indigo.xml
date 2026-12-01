@@ -5,4 +5,7 @@
     <string name="indigo_search">Ölkə və ya şəhərə görə axtar…</string>
     <string name="indigo_no_results">Server tapılmadı</string>
     <string name="indigo_unreachable">Əlçatan deyil</string>
+    <string name="indigo_add_tile">SkyPass düyməsini əlavə et</string>
+    <string name="indigo_add_tile_manual">Sürətli ayarları aç, Düzəliş et seç və SkyPass düyməsini əlavə et.</string>
+    <string name="indigo_tile_added">SkyPass düyməsi artıq sürətli ayarlardadır.</string>
 </resources>

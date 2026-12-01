@@ -5,4 +5,7 @@
     <string name="indigo_search">Найти по стране или городу...</string>
     <string name="indigo_no_results">Серверы не найдены</string>
     <string name="indigo_unreachable">Недоступен</string>
+    <string name="indigo_add_tile">Добавить плитку SkyPass</string>
+    <string name="indigo_add_tile_manual">Откройте шторку, нажмите «Изменить» и добавьте SkyPass.</string>
+    <string name="indigo_tile_added">Плитка SkyPass уже есть в шторке.</string>
 </resources>

@@ -5,4 +5,7 @@
     <string name="indigo_search">البحث حسب البلد أو المدينة…</string>
     <string name="indigo_no_results">لم يتم العثور على خوادم</string>
     <string name="indigo_unreachable">يتعذر الاتصال</string>
+    <string name="indigo_add_tile">إضافة مربع SkyPass</string>
+    <string name="indigo_add_tile_manual">افتح الإعدادات السريعة واضغط على تعديل ثم أضف SkyPass.</string>
+    <string name="indigo_tile_added">مربع SkyPass موجود بالفعل في الإعدادات السريعة.</string>
 </resources>

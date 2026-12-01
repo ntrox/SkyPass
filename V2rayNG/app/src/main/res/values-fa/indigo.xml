@@ -5,4 +5,7 @@
     <string name="indigo_search">جستجو بر اساس کشور یا شهر…</string>
     <string name="indigo_no_results">سروری پیدا نشد</string>
     <string name="indigo_unreachable">دسترس‌ناپذیر</string>
+    <string name="indigo_add_tile">افزودن کاشی SkyPass</string>
+    <string name="indigo_add_tile_manual">تنظیمات سریع را باز کنید، روی ویرایش بزنید و SkyPass را اضافه کنید.</string>
+    <string name="indigo_tile_added">کاشی SkyPass از قبل در تنظیمات سریع است.</string>
 </resources>
