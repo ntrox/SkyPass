@@ -1,6 +1,5 @@
 package com.v2ray.ang.ui.mobile.main.component
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -28,7 +27,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -86,13 +84,7 @@ internal fun IndigoPaste(onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min = 42.dp).clickable(role = Role.Button, onClick = onClick),
         horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically) {
-        Canvas(Modifier.size(22.dp)) {
-            val arm = 9.dp.toPx()
-            val line = Color(0xFFD9D9D9)
-            val width = 2.dp.toPx()
-            drawLine(line, center - Offset(arm, 0f), center + Offset(arm, 0f), width)
-            drawLine(line, center - Offset(0f, arm), center + Offset(0f, arm), width)
-        }
+        Image(painterResource(R.drawable.indigo_add), contentDescription = null, modifier = Modifier.size(22.dp))
         Text(stringResource(R.string.indigo_paste), color = Color.White, fontSize = 16.sp,
             lineHeight = 20.sp, fontFamily = IndigoFont)
     }
@@ -200,14 +192,7 @@ private fun IndigoSearchField(query: String, onQuery: (String) -> Unit, modifier
                 if (query.isNotEmpty()) Box(Modifier.size(48.dp).clip(CircleShape)
                     .clickable(role = Role.Button, onClickLabel = clearLabel) { onQuery("") }
                     .semantics { contentDescription = clearLabel }, contentAlignment = Alignment.Center) {
-                    Canvas(Modifier.size(24.dp)) {
-                        val stroke = 2.dp.toPx()
-                        drawCircle(Color.White, radius = size.minDimension / 2 - stroke / 2, style = Stroke(stroke))
-                        val inset = 8.dp.toPx()
-                        val end = size.width - inset
-                        drawLine(Color.White, Offset(inset, inset), Offset(end, end), stroke)
-                        drawLine(Color.White, Offset(end, inset), Offset(inset, end), stroke)
-                    }
+                    Image(painterResource(R.drawable.indigo_clear), contentDescription = null, modifier = Modifier.size(24.dp))
                 }
             }
         })

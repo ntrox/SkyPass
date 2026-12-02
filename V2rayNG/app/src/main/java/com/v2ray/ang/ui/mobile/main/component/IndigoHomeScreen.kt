@@ -7,6 +7,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -25,14 +26,11 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -208,18 +206,8 @@ private fun IndigoBottomBar(
 /** Chevron from the design: 30 x 10 path with a 4 dp round stroke. */
 @Composable
 internal fun IndigoChevron(up: Boolean) {
-    Canvas(Modifier.size(34.dp, 14.dp)) {
-        val stroke = 4.dp.toPx()
-        val top = 2.dp.toPx()
-        val bottom = 12.dp.toPx()
-        val path = Path().apply {
-            moveTo(2.dp.toPx(), if (up) bottom else top)
-            lineTo(17.dp.toPx(), if (up) top else bottom)
-            lineTo(32.dp.toPx(), if (up) bottom else top)
-        }
-        drawPath(path, Color.White.copy(alpha = .8f),
-            style = Stroke(width = stroke, cap = StrokeCap.Round, join = StrokeJoin.Round))
-    }
+    val icon = if (up) R.drawable.indigo_up else R.drawable.indigo_down
+    Image(painterResource(icon), contentDescription = null, modifier = Modifier.size(34.dp, 14.4.dp))
 }
 
 @Composable
@@ -233,7 +221,8 @@ private fun IndigoScene(
     symbolOpacity: Float,
     available: Boolean,
 ) {
-    val wave = remember(art) { BitmapPainter(art.wave) }
+    val waveOff = remember(art) { BitmapPainter(art.waveOff) }
+    val waveOn = remember(art) { BitmapPainter(art.waveOn) }
     val glassOff = remember(art) { BitmapPainter(art.glassOff) }
     val glassOn = remember(art) { BitmapPainter(art.glassOn) }
     val bolt = remember(art) { BitmapPainter(art.bolt) }
@@ -244,7 +233,8 @@ private fun IndigoScene(
         val waveWidth = maxOf(895 * unit, size.width)
         val waveSize = Size(waveWidth, 504 * unit)
         translate((size.width - waveWidth) / 2, waveY.toPx() - waveSize.height / 2) {
-            with(wave) { draw(waveSize) }
+            if (lit < 1f) with(waveOff) { draw(waveSize) }
+            if (lit > 0f) with(waveOn) { draw(waveSize, alpha = lit) }
         }
         translate(size.width / 2 - 240 * unit, center - 180 * unit) {
             val glassSize = Size(480 * unit, 440 * unit)

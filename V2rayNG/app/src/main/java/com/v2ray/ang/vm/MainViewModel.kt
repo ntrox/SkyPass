@@ -209,7 +209,7 @@ class MainViewModel(
 
             emit(
                 IndigoArtwork(
-                    decode(R.drawable.indigo_wave_off),
+                    decode(R.drawable.indigo_wave_off), decode(R.drawable.indigo_wave_on),
                     decode(R.drawable.indigo_glass_off), decode(R.drawable.indigo_glass_on),
                     decode(R.drawable.indigo_bolt), decode(R.drawable.indigo_connected)
                 )

@@ -6,7 +6,8 @@ import com.v2ray.ang.AppConfig
 import com.v2ray.ang.dto.GroupMapItem
 
 internal data class IndigoArtwork(
-    val wave: ImageBitmap,
+    val waveOff: ImageBitmap,
+    val waveOn: ImageBitmap,
     val glassOff: ImageBitmap,
     val glassOn: ImageBitmap,
     val bolt: ImageBitmap,
