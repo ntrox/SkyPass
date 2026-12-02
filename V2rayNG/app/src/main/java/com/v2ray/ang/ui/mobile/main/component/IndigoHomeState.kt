@@ -6,13 +6,17 @@ import com.v2ray.ang.AppConfig
 import com.v2ray.ang.dto.GroupMapItem
 
 internal data class IndigoArtwork(
-    val waveOff: ImageBitmap,
-    val waveOn: ImageBitmap,
+    val wave: ImageBitmap,
     val glassOff: ImageBitmap,
     val glassOn: ImageBitmap,
     val bolt: ImageBitmap,
     val dots: ImageBitmap,
 )
+
+/** Delays at or above this value are drawn with the warning colour of the design. */
+internal const val IndigoSlowDelayMillis = 1_000L
+
+internal fun indigoDelayIsSlow(delayMillis: Long): Boolean = delayMillis >= IndigoSlowDelayMillis
 
 internal fun GroupMapItem.indigoTabTitle(): String = remarks
 

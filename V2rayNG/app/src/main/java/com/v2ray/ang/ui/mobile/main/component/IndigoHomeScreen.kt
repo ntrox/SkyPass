@@ -5,14 +5,13 @@ import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
@@ -20,18 +19,20 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -47,10 +48,22 @@ import com.v2ray.ang.R
 import com.v2ray.ang.ui.mobile.compose.LocalDarkTheme
 import com.v2ray.ang.ui.mobile.main.MainAction
 import com.v2ray.ang.vm.MainViewModel
-import kotlin.math.abs
 
 internal val IndigoFont = FontFamily(Font(R.font.onest))
-private val IndigoNight = Color(0xFF25243C)
+internal val IndigoNight = Color(0xFF25243C)
+internal val IndigoAccent = Color(0xFFC365E3)
+internal val IndigoPing = Color(0xFF85E53C)
+internal val IndigoPingSlow = Color(0xFFF25742)
+internal val IndigoBadge = Color(0xFFBE991B)
+
+/** Glass centre of the 375 x 812 reference frame, where the connection button sits. */
+private const val GlassCentreRatio = 494.5f / 812f
+
+/** Distance between the glass centre and the centre of the aurora artwork. */
+private val WaveGap = 94.65.dp
+
+/** Glass centre while the picker is open; only the lower glow stays on screen. */
+private val ExpandedGlassCentre = (-117.5).dp
 
 @Composable
 fun IndigoHomeScreen(mainViewModel: MainViewModel, onAction: (MainAction) -> Unit, onNavigate: (MainDestination) -> Unit) {
@@ -101,93 +114,111 @@ fun IndigoHomeScreen(mainViewModel: MainViewModel, onAction: (MainAction) -> Uni
         val density = LocalDensity.current
         val topInset = with(density) { WindowInsets.statusBars.getTop(this).toDp() }
         val bottomInset = with(density) { WindowInsets.navigationBars.getBottom(this).toDp() }
-        val closedHeight = minOf(maxHeight, 106.dp + maxOf(24.dp, bottomInset))
-        val pickerTop = minOf(maxHeight, maxOf(48.dp, topInset))
-        val sheetHeight by animateDpAsState(
-            if (expanded) maxHeight - pickerTop else closedHeight,
-            spring(dampingRatio = 0.88f, stiffness = 520f), label = "server sheet"
-        )
         val layout = indigoLayout(maxWidth, maxHeight)
         val scale = layout.artScale
-        val centerY = minOf(maxHeight * (512.5f / 812f), maxHeight - closedHeight - 135.dp * scale)
-        val glassY by animateDpAsState(
-            if (expanded) -117.5.dp * scale else centerY,
-            spring(dampingRatio = 0.88f, stiffness = 520f), label = "glass position"
-        )
-        val lit by animateFloatAsState(if (expanded || main.isRunning) 1f else 0f, label = "connection light")
-        val symbolOpacity by animateFloatAsState(if (expanded) 0f else 1f, label = "connection symbol")
-        val waveY = maxHeight / 2 + 11.85.dp * scale
-        val sheetTop = maxHeight - sheetHeight
-        val centerX = maxWidth / 2
+        val contentTop = maxOf(topInset, 60.dp * scale)
+        val bottomPadding = maxOf(40.dp, bottomInset + 16.dp)
         val current = home.current
         val available = current != null
-        Box(Modifier.fillMaxSize().then(if (expanded) Modifier.pointerInput(Unit) {
-            detectTapGestures { closePicker() }
-        } else Modifier)) {
-            artwork?.let {
-                IndigoScene(it, Modifier.fillMaxSize(), scale, waveY, glassY, lit, symbolOpacity, available)
-            }
-            if (!expanded) {
-                val more = stringResource(R.string.acc_more)
-                Text(stringResource(R.string.indigo_brand), Modifier.offset(x = layout.brandInset, y = maxOf(topInset, 60.dp * scale))
-                    .clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button, onClickLabel = more) { managing = true },
-                    color = Color.White, fontSize = 48.sp, lineHeight = 59.sp, fontFamily = IndigoFont)
-                val toggleLabel = stringResource(if (main.isRunning) R.string.skypass_disconnect else R.string.skypass_connect)
-                Box(Modifier.offset(x = centerX - 115.5.dp * scale, y = centerY - 115.5.dp * scale)
-                    .size(231.dp * scale).clip(RoundedCornerShape(80.dp * scale))
-                    .semantics { contentDescription = toggleLabel }
-                    .toggleable(value = main.isRunning, enabled = main.isRunning || current != null, role = Role.Switch) {
-                        if (!main.isRunning && current != null && current.guid != main.selectedGuid)
-                            onAction(MainAction.SelectServer(current.guid))
-                        onAction(MainAction.ToggleService)
-                    })
+        val canBrowse = home.groups.isNotEmpty() || current != null
+        val bottomBlock = bottomPadding + (if (canBrowse) 59.dp else 0.dp) + 42.dp
+        val closedGlass = minOf(maxHeight * GlassCentreRatio, maxHeight - bottomBlock - 16.dp - 115.5.dp * scale)
+        val glassY by animateDpAsState(if (expanded) ExpandedGlassCentre * scale else closedGlass,
+            spring(dampingRatio = 0.88f, stiffness = 520f), label = "glass position")
+        val waveY = glassY - WaveGap * scale
+        val lit by animateFloatAsState(if (expanded || main.isRunning) 1f else 0f, label = "connection light")
+        val symbolOpacity by animateFloatAsState(if (expanded) 0f else 1f, label = "connection symbol")
+        val pickerProgress by animateFloatAsState(if (expanded) 1f else 0f, tween(220), label = "server picker")
+
+        artwork?.let {
+            IndigoScene(it, Modifier.fillMaxSize(), scale, waveY, glassY, lit, symbolOpacity, available)
+        }
+        if (pickerProgress < 1f) {
+            val more = stringResource(R.string.acc_more)
+            Text(stringResource(R.string.indigo_brand), Modifier.alpha(1f - pickerProgress)
+                .offset(x = layout.brandInset, y = contentTop)
+                .clip(RoundedCornerShape(12.dp))
+                .clickable(enabled = !expanded, role = Role.Button, onClickLabel = more) { managing = true },
+                color = Color.White, fontSize = 44.sp, lineHeight = 56.sp, fontFamily = IndigoFont)
+            val toggleLabel = stringResource(if (main.isRunning) R.string.skypass_disconnect else R.string.skypass_connect)
+            Box(Modifier.alpha(1f - pickerProgress)
+                .offset(x = maxWidth / 2 - 115.5.dp * scale, y = glassY - 115.5.dp * scale)
+                .size(231.dp * scale).clip(RoundedCornerShape(80.dp * scale))
+                .semantics { contentDescription = toggleLabel }
+                .toggleable(value = main.isRunning, enabled = !expanded && (main.isRunning || current != null),
+                    role = Role.Switch) {
+                    if (!main.isRunning && current != null && current.guid != main.selectedGuid)
+                        onAction(MainAction.SelectServer(current.guid))
+                    onAction(MainAction.ToggleService)
+                })
+            Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().alpha(1f - pickerProgress)) {
+                IndigoBottomBar(current, importing || home.loading, canBrowse, bottomPadding, layout.sheetWidth,
+                    summaryFocus, { expanded = true }, { onAction(MainAction.ImportClipboard) })
             }
         }
-        val sheetShape = RoundedCornerShape(topStart = 48.dp, topEnd = 48.dp)
-        val canBrowse = home.groups.isNotEmpty() || home.current != null
-        val toggleSheet = { if (expanded) closePicker() else if (canBrowse) expanded = true }
-        val handleLabel = stringResource(if (expanded) R.string.acc_back else R.string.indigo_servers)
-        Box(Modifier.align(Alignment.BottomCenter).width(layout.sheetWidth).height(sheetHeight).clip(sheetShape)
-            .border(1.dp, Brush.linearGradient(listOf(Color.White.copy(alpha = .37f), Color.Transparent, Color.Transparent)), sheetShape)
-            .pointerInput(Unit) { detectTapGestures {} }) {
-            if (expanded) artwork?.let {
-                IndigoScene(it, Modifier.matchParentSize().blur(22.dp), scale, waveY - sheetTop,
-                    glassY - sheetTop, lit, 0f, available)
-            }
-            Column(Modifier.fillMaxSize().background(Color(0xFF9050FF).copy(alpha = 0.20f))) {
-                Box(Modifier.fillMaxWidth().height(38.dp)
-                    .pointerInput(canBrowse, expanded) {
-                        var distance = 0f
-                        detectVerticalDragGestures(onDragStart = { distance = 0f }, onDragEnd = {
-                            if (abs(distance) > 12.dp.toPx()) {
-                                if (distance < 0 && canBrowse) expanded = true
-                                if (distance > 0) closePicker()
-                            }
-                        }) { change, delta -> change.consume(); distance += delta }
-                    }
-                    .then(if (canBrowse || expanded) Modifier.clickable(role = Role.Button, onClick = toggleSheet)
-                        .semantics { contentDescription = handleLabel } else Modifier),
-                    contentAlignment = Alignment.TopCenter) {
-                    Spacer(Modifier.padding(top = 12.dp).size(80.dp, 4.dp)
-                        .background(Color.White.copy(alpha = .70f), RoundedCornerShape(5.dp)))
-                }
-                if (expanded) {
-                    IndigoServerPicker(home, main.selectedGuid, query, { query = it }, onAction, layout.wide) { guid ->
-                        onAction(MainAction.SelectServer(guid))
-                        closePicker()
-                    }
-                } else if (current != null) {
-                    Box(Modifier.fillMaxWidth().focusRequester(summaryFocus).clickable(role = Role.Button, onClickLabel = stringResource(R.string.indigo_servers),
-                        onClick = toggleSheet).padding(horizontal = 24.dp)) { IndigoServerSummary(current) }
-                } else if (importing || home.loading) {
-                    Box(Modifier.fillMaxWidth().height(48.dp), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(Modifier.size(24.dp), color = Color.White, strokeWidth = 2.dp)
-                    }
-                } else {
-                    IndigoPaste { onAction(MainAction.ImportClipboard) }
-                }
+        if (pickerProgress > 0f) {
+            IndigoServerPicker(home, main.selectedGuid, query, { query = it }, onAction, layout, contentTop,
+                closePicker, Modifier.alpha(pickerProgress)) { guid ->
+                onAction(MainAction.SelectServer(guid))
+                closePicker()
             }
         }
+    }
+}
+
+@Composable
+private fun IndigoBottomBar(
+    current: ServerRowUiModel?,
+    loading: Boolean,
+    canBrowse: Boolean,
+    bottomPadding: Dp,
+    contentWidth: Dp,
+    summaryFocus: FocusRequester,
+    onOpen: () -> Unit,
+    onImport: () -> Unit,
+) {
+    val serversLabel = stringResource(R.string.indigo_servers)
+    Column(Modifier.fillMaxWidth().padding(bottom = bottomPadding),
+        horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.widthIn(max = contentWidth).fillMaxWidth().padding(horizontal = 24.dp)) {
+            if (canBrowse) {
+                Box(Modifier.fillMaxWidth().height(48.dp), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button,
+                        onClickLabel = serversLabel, onClick = onOpen)
+                        .semantics { contentDescription = serversLabel },
+                        contentAlignment = Alignment.Center) { IndigoChevron(up = false) }
+                }
+                Spacer(Modifier.height(11.dp))
+            }
+            when {
+                current != null -> Box(Modifier.fillMaxWidth().height(42.dp).focusRequester(summaryFocus)
+                    .clip(RoundedCornerShape(16.dp))
+                    .clickable(role = Role.Button, onClickLabel = serversLabel, onClick = onOpen)) {
+                    IndigoServerRow(current)
+                }
+                loading -> Box(Modifier.fillMaxWidth().height(42.dp), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(Modifier.size(24.dp), color = Color.White, strokeWidth = 2.dp)
+                }
+                else -> IndigoPaste(onImport)
+            }
+        }
+    }
+}
+
+/** Chevron from the design: 30 x 10 path with a 4 dp round stroke. */
+@Composable
+internal fun IndigoChevron(up: Boolean) {
+    Canvas(Modifier.size(34.dp, 14.dp)) {
+        val stroke = 4.dp.toPx()
+        val top = 2.dp.toPx()
+        val bottom = 12.dp.toPx()
+        val path = Path().apply {
+            moveTo(2.dp.toPx(), if (up) bottom else top)
+            lineTo(17.dp.toPx(), if (up) top else bottom)
+            lineTo(32.dp.toPx(), if (up) bottom else top)
+        }
+        drawPath(path, Color.White.copy(alpha = .8f),
+            style = Stroke(width = stroke, cap = StrokeCap.Round, join = StrokeJoin.Round))
     }
 }
 
@@ -202,8 +233,7 @@ private fun IndigoScene(
     symbolOpacity: Float,
     available: Boolean,
 ) {
-    val waveOff = remember(art) { BitmapPainter(art.waveOff) }
-    val waveOn = remember(art) { BitmapPainter(art.waveOn) }
+    val wave = remember(art) { BitmapPainter(art.wave) }
     val glassOff = remember(art) { BitmapPainter(art.glassOff) }
     val glassOn = remember(art) { BitmapPainter(art.glassOn) }
     val bolt = remember(art) { BitmapPainter(art.bolt) }
@@ -214,8 +244,7 @@ private fun IndigoScene(
         val waveWidth = maxOf(895 * unit, size.width)
         val waveSize = Size(waveWidth, 504 * unit)
         translate((size.width - waveWidth) / 2, waveY.toPx() - waveSize.height / 2) {
-            if (lit < 1f) with(waveOff) { draw(waveSize) }
-            if (lit > 0f) with(waveOn) { draw(waveSize, alpha = lit) }
+            with(wave) { draw(waveSize) }
         }
         translate(size.width / 2 - 240 * unit, center - 180 * unit) {
             val glassSize = Size(480 * unit, 440 * unit)
