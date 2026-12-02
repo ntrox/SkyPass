@@ -15,6 +15,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
+import com.google.gson.JsonParseException
 import com.v2ray.ang.AppConfig
 import com.v2ray.ang.R
 import com.v2ray.ang.dto.ConnectionTestResult
@@ -27,10 +28,12 @@ import com.v2ray.ang.dto.entities.ServerAffiliationInfo
 import com.v2ray.ang.dto.entities.ServersCache
 import com.v2ray.ang.dto.entities.SubscriptionCache
 import com.v2ray.ang.dto.entities.SubscriptionItem
+import com.v2ray.ang.enums.EConfigType
 import com.v2ray.ang.extension.delay
 import com.v2ray.ang.extension.isComplexType
 import com.v2ray.ang.extension.matchesPattern
 import com.v2ray.ang.extension.serializable
+import com.v2ray.ang.fmt.CustomFmt
 import com.v2ray.ang.handler.AngConfigManager
 import com.v2ray.ang.handler.MmkvManager
 import com.v2ray.ang.handler.SettingsManager
@@ -66,6 +69,7 @@ import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -505,9 +509,22 @@ class MainViewModel(
             ServersCache(
                 guid = guid,
                 profile = profile.copy(),
-                testDelayMillis = affiliation?.testDelayMillis ?: 0L
+                testDelayMillis = affiliation?.testDelayMillis ?: 0L,
+                protocol = resolveServerProtocol(guid, profile.configType),
             )
         }
+
+    private fun resolveServerProtocol(guid: String, type: EConfigType): EConfigType {
+        if (type != EConfigType.CUSTOM && type != EConfigType.CUSTOM_OUTBOUND) return type
+        val raw = MmkvManager.decodeServerRaw(guid) ?: return type
+        return try {
+            CustomFmt.resolveProtocol(raw, type) ?: type
+        } catch (error: JsonParseException) {
+            // Gson's error message can include configuration content.
+            LogUtil.w(AppConfig.TAG, "Failed to resolve $type outbound protocol for profile $guid (${error.javaClass.simpleName})")
+            type
+        }
+    }
 
     private suspend fun loadGroup(
         groupId: String,
@@ -971,12 +988,16 @@ class MainViewModel(
 
     // ---------- Testing ----------
     fun cancelAllPing() {
+        testRequests.invalidateCurrent()
+        cancelBulkPing()
+        resetTestStatus()
+    }
+
+    private fun cancelBulkPing() {
         bulkTestJob?.cancel()
         bulkTestJob = null
         testRequests.cancelBulk()
-        testRequests.invalidateCurrent()
         cancelPendingTestResults()
-        resetTestStatus()
         cancelAllPingService()
     }
 
@@ -1038,6 +1059,22 @@ class MainViewModel(
             }
             sendMsg2TestService(message, request.id)
         }
+    }
+
+    internal suspend fun testPickerServers(groupId: String) {
+        val group = serverGroupState(groupId).first { it.loaded }
+        if (group.servers.isEmpty() || !testRequests.canBeginPickerBulk(groupId)) return
+        if (testRequests.bulk != null) cancelBulkPing()
+        val request = testRequests.beginBulk(groupId, fromPicker = true)
+        resetTestStatus()
+        sendMsg2TestService(
+            TestServiceMessage(
+                key = AppConfig.MSG_MEASURE_CONFIG_START,
+                subscriptionId = groupId,
+                applySubscriptionActions = false,
+            ),
+            request.id,
+        )
     }
 
     private fun cancelPendingTestResults() {

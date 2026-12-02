@@ -15,6 +15,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
@@ -48,8 +51,8 @@ import com.v2ray.ang.ui.mobile.main.MainAction
 @Composable
 internal fun IndigoServerRow(server: ServerRowUiModel, modifier: Modifier = Modifier) {
     val flag = remember(server.remarks) { flagInServerName(server.remarks) }
-    val title = remember(server.remarks, flag) {
-        server.remarks.removePrefix(flag.orEmpty()).trim().ifBlank { server.profile.configType.name }
+    val title = remember(server.remarks, flag, server.protocol) {
+        server.remarks.removePrefix(flag.orEmpty()).trim().ifBlank { server.protocol.name }
     }
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -72,7 +75,7 @@ internal fun IndigoServerRow(server: ServerRowUiModel, modifier: Modifier = Modi
                 server.testDelayMillis < 0 -> Text(stringResource(R.string.indigo_unreachable),
                     color = IndigoPingSlow, fontFamily = IndigoFont, fontSize = 14.sp, lineHeight = 17.sp)
             }
-            Text(server.profile.configType.name, Modifier.background(IndigoBadge, CircleShape)
+            Text(server.protocol.name, Modifier.background(IndigoBadge, CircleShape)
                 .padding(start = 10.dp, end = 10.dp, top = 3.dp, bottom = 2.dp), color = Color.White,
                 fontFamily = IndigoFont, fontSize = 12.sp, lineHeight = 15.sp, fontWeight = FontWeight.Bold)
         }
@@ -80,8 +83,8 @@ internal fun IndigoServerRow(server: ServerRowUiModel, modifier: Modifier = Modi
 }
 
 @Composable
-internal fun IndigoPaste(onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 42.dp).clickable(role = Role.Button, onClick = onClick),
+internal fun IndigoPaste(onClick: () -> Unit, enabled: Boolean) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 42.dp).clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically) {
         Image(painterResource(R.drawable.indigo_add), contentDescription = null, modifier = Modifier.size(22.dp))
@@ -98,12 +101,12 @@ internal fun IndigoPaste(onClick: () -> Unit) {
 internal fun IndigoServerPicker(
     home: IndigoHomeState,
     selectedGuid: String?,
-    query: String,
-    onQuery: (String) -> Unit,
+    search: TextFieldState,
     onAction: (MainAction) -> Unit,
     layout: IndigoLayout,
     titleTop: Dp,
     onClose: () -> Unit,
+    interactive: Boolean,
     modifier: Modifier = Modifier,
     select: (String) -> Unit,
 ) {
@@ -116,20 +119,20 @@ internal fun IndigoServerPicker(
             Spacer(Modifier.height(21.dp * scale))
             val collapseLabel = stringResource(R.string.acc_back)
             Box(Modifier.fillMaxWidth().height(48.dp), contentAlignment = Alignment.Center) {
-                Box(Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button,
+                Box(Modifier.size(48.dp).clip(CircleShape).clickable(enabled = interactive, role = Role.Button,
                     onClickLabel = collapseLabel, onClick = onClose)
                     .semantics { contentDescription = collapseLabel }, contentAlignment = Alignment.Center) {
                     IndigoChevron(up = true)
                 }
             }
             Spacer(Modifier.height(11.dp * scale))
-            IndigoSearchField(query, onQuery, Modifier.padding(horizontal = 24.dp))
+            IndigoSearchField(search, interactive, Modifier.padding(horizontal = 24.dp))
             Spacer(Modifier.height(30.dp * scale))
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).selectableGroup()) {
                 home.groups.forEach { group -> key(group.id) {
                     val selected = group.id == home.groupId
                     Box(Modifier.height(48.dp)
-                        .selectable(selected = selected, role = Role.Tab,
+                        .selectable(selected = selected, enabled = interactive, role = Role.Tab,
                             onClick = { onAction(MainAction.SelectGroup(group.id)) })
                         .drawBehind {
                             val line = (if (selected) IndigoAccent else Color.White.copy(alpha = .50f))
@@ -147,6 +150,7 @@ internal fun IndigoServerPicker(
             }
             Spacer(Modifier.height(20.dp * scale))
             LazyColumn(Modifier.fillMaxWidth().weight(1f).navigationBarsPadding().imePadding(),
+                userScrollEnabled = interactive,
                 contentPadding = PaddingValues(start = 24.dp, end = 24.dp, bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (home.matches.isEmpty() && !home.loading) {
@@ -155,13 +159,13 @@ internal fun IndigoServerPicker(
                             horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(stringResource(R.string.indigo_no_results), color = Color.White,
                                 fontFamily = IndigoFont, fontSize = 16.sp)
-                            if (query.isEmpty()) IndigoPaste { onAction(MainAction.ImportClipboard) }
+                            if (search.text.isEmpty()) IndigoPaste({ onAction(MainAction.ImportClipboard) }, enabled = interactive)
                         }
                     }
                 }
                 items(home.matches, key = { it.guid }) { server ->
                     Box(Modifier.fillMaxWidth().height(62.dp)
-                        .selectable(selected = server.guid == selectedGuid, role = Role.RadioButton,
+                        .selectable(selected = server.guid == selectedGuid, enabled = interactive, role = Role.RadioButton,
                             onClick = { select(server.guid) })
                         .padding(vertical = 10.dp)) { IndigoServerRow(server) }
                 }
@@ -171,26 +175,27 @@ internal fun IndigoServerPicker(
 }
 
 @Composable
-private fun IndigoSearchField(query: String, onQuery: (String) -> Unit, modifier: Modifier = Modifier) {
+private fun IndigoSearchField(state: TextFieldState, enabled: Boolean, modifier: Modifier = Modifier) {
     val hint = stringResource(R.string.indigo_search)
     val clearLabel = stringResource(R.string.action_clear)
     val shape = RoundedCornerShape(16.dp)
-    BasicTextField(query, onQuery, modifier.fillMaxWidth().height(52.dp).clip(shape)
+    BasicTextField(state, modifier.fillMaxWidth().height(52.dp).clip(shape)
         .background(Color.White.copy(alpha = .10f))
         .border(1.dp, Color.White.copy(alpha = .50f), shape)
         .semantics { contentDescription = hint },
-        singleLine = true, keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        enabled = enabled, lineLimits = TextFieldLineLimits.SingleLine,
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         cursorBrush = SolidColor(Color.White),
         textStyle = TextStyle(color = Color.White, fontSize = 16.sp, fontFamily = IndigoFont),
-        decorationBox = { edit ->
+        decorator = { edit ->
             Row(Modifier.fillMaxSize().padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.weight(1f)) {
-                    if (query.isEmpty()) Text(hint, Modifier.clearAndSetSemantics {}, color = Color.White.copy(alpha = .50f),
+                    if (state.text.isEmpty()) Text(hint, Modifier.clearAndSetSemantics {}, color = Color.White.copy(alpha = .50f),
                         fontFamily = IndigoFont, fontSize = 16.sp, lineHeight = 20.sp, fontWeight = FontWeight.Light)
                     edit()
                 }
-                if (query.isNotEmpty()) Box(Modifier.size(48.dp).clip(CircleShape)
-                    .clickable(role = Role.Button, onClickLabel = clearLabel) { onQuery("") }
+                if (state.text.isNotEmpty()) Box(Modifier.size(48.dp).clip(CircleShape)
+                    .clickable(enabled = enabled, role = Role.Button, onClickLabel = clearLabel) { state.clearText() }
                     .semantics { contentDescription = clearLabel }, contentAlignment = Alignment.Center) {
                     Image(painterResource(R.drawable.indigo_clear), contentDescription = null, modifier = Modifier.size(24.dp))
                 }

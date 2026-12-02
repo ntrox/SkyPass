@@ -60,4 +60,19 @@ class MainTestRequestsTest {
         assertEquals(bulk, requests.completeBulk(bulk.id))
         assertFalse(requests.isTesting)
     }
+
+    @Test
+    fun pickerSkipsAnActiveGroupAndLeavesManualTestsAlone() {
+        val requests = MainTestRequests()
+        assertTrue(requests.canBeginPickerBulk("first"))
+        val first = requests.beginBulk("first", fromPicker = true)
+        assertFalse(requests.canBeginPickerBulk("first"))
+        assertTrue(requests.canBeginPickerBulk("second"))
+        assertEquals(first, requests.completeBulk(first.id))
+        assertTrue(requests.canBeginPickerBulk("first"))
+
+        requests.beginBulk("first")
+        assertFalse(requests.canBeginPickerBulk("first"))
+        assertFalse(requests.canBeginPickerBulk("second"))
+    }
 }

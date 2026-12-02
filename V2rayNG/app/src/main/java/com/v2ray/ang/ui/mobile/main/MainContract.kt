@@ -97,7 +97,7 @@ sealed class MainServiceEvent {
 
 /** Main-thread request ownership; a late reply must not complete a newer test. */
 internal class MainTestRequests {
-    data class Bulk(val id: String, val groupId: String)
+    data class Bulk(val id: String, val groupId: String, val fromPicker: Boolean)
 
     private var current: String? = null
     var bulk: Bulk? = null
@@ -116,7 +116,10 @@ internal class MainTestRequests {
         current = null
     }
 
-    fun beginBulk(groupId: String): Bulk = Bulk(UUID.randomUUID().toString(), groupId).also { bulk = it }
+    fun canBeginPickerBulk(groupId: String): Boolean = bulk?.let { it.fromPicker && it.groupId != groupId } ?: true
+
+    fun beginBulk(groupId: String, fromPicker: Boolean = false): Bulk =
+        Bulk(UUID.randomUUID().toString(), groupId, fromPicker).also { bulk = it }
 
     fun completeBulk(id: String): Bulk? {
         val request = bulk?.takeIf { it.id == id } ?: return null
