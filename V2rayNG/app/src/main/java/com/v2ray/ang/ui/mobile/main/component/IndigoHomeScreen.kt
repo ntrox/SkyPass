@@ -17,8 +17,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -26,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.translate
@@ -41,6 +44,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -49,17 +53,18 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.v2ray.ang.R
 import com.v2ray.ang.ui.mobile.compose.LocalDarkTheme
 import com.v2ray.ang.ui.mobile.main.MainAction
 import com.v2ray.ang.vm.MainViewModel
+import com.v2ray.ang.vm.SubscriptionUpdateViewModel
 
 internal val IndigoFont = FontFamily(Font(R.font.onest))
 internal val IndigoNight = Color(0xFF25243C)
 internal val IndigoAccent = Color(0xFFC365E3)
 internal val IndigoPing = Color(0xFF85E53C)
 internal val IndigoPingSlow = Color(0xFFF25742)
-internal val IndigoBadge = Color(0xFFBE991B)
 
 /** Glass centre of the 375 x 812 reference frame, where the connection button sits. */
 private const val GlassCentreRatio = 494.5f / 812f
@@ -87,7 +92,10 @@ fun IndigoHomeScreen(mainViewModel: MainViewModel, onAction: (MainAction) -> Uni
     val main by mainViewModel.uiState.collectAsStateWithLifecycle()
     val home by mainViewModel.indigoHome.collectAsStateWithLifecycle()
     val importing by mainViewModel.isLoading.collectAsStateWithLifecycle()
+    val subscriptionUpdater: SubscriptionUpdateViewModel = viewModel()
+    val refreshingSubscription by subscriptionUpdater.isLoading.collectAsStateWithLifecycle()
     val artwork by mainViewModel.indigoArtwork.collectAsStateWithLifecycle()
+    val tilt = rememberIndigoTilt()
     var expanded by rememberSaveable { mutableStateOf(false) }
     val search = rememberTextFieldState()
     val query = search.text.toString()
@@ -141,7 +149,11 @@ fun IndigoHomeScreen(mainViewModel: MainViewModel, onAction: (MainAction) -> Uni
         }
     }
 
-    BoxWithConstraints(Modifier.fillMaxSize().background(IndigoNight)) {
+    val current = home.current
+    val canBrowse = home.groups.isNotEmpty() || current != null
+    val openPicker = { expanded = true }
+    BoxWithConstraints(Modifier.fillMaxSize().background(IndigoNight)
+        .indigoSwipe(enabled = homeInteractive && canBrowse, open = true, onSwipe = openPicker)) {
         val density = LocalDensity.current
         val topInset = with(density) { WindowInsets.statusBars.getTop(this).toDp() }
         val bottomInset = with(density) { WindowInsets.navigationBars.getBottom(this).toDp() }
@@ -149,27 +161,32 @@ fun IndigoHomeScreen(mainViewModel: MainViewModel, onAction: (MainAction) -> Uni
         val scale = layout.artScale
         val contentTop = maxOf(topInset, 60.dp * scale)
         val bottomPadding = maxOf(40.dp, bottomInset + 16.dp)
-        val current = home.current
         val available = current != null
-        val canBrowse = home.groups.isNotEmpty() || current != null
         val bottomBlock = bottomPadding + (if (canBrowse) 59.dp else 0.dp) + 42.dp
         val closedGlass = minOf(maxHeight * GlassCentreRatio, maxHeight - bottomBlock - 16.dp - 115.5.dp * scale)
         val connectionLight = animateFloatAsState(if (main.isRunning) 1f else 0f, label = "connection light")
 
         artwork?.let {
-            IndigoScene(it, Modifier.fillMaxSize(), scale, closedGlass, pickerProgress, connectionLight, available)
+            IndigoScene(it, Modifier.fillMaxSize(), scale, closedGlass, pickerProgress, connectionLight, tilt, available)
         }
         if (!expanded || transitioning) {
             val more = stringResource(R.string.acc_more)
-            Text(stringResource(R.string.indigo_brand), Modifier.graphicsLayer {
-                val progress = pickerProgress.value
-                alpha = homeOpacity(progress)
-                translationY = -20.dp.toPx() * progress
+            Row(Modifier.fillMaxWidth().offset(y = contentTop).padding(start = layout.brandInset, end = 24.dp)
+                .graphicsLayer {
+                    val progress = pickerProgress.value
+                    alpha = homeOpacity(progress)
+                    translationY = -20.dp.toPx() * progress
+                }, verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.indigo_brand), Modifier.clip(RoundedCornerShape(12.dp))
+                        .clickable(enabled = homeInteractive, role = Role.Button, onClickLabel = more) { managing = true },
+                        color = Color.White, fontSize = 44.sp, lineHeight = 56.sp, fontFamily = IndigoFont,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                IndigoUpdateButton(R.string.update_check_for_update, enabled = homeInteractive) {
+                    onNavigate(MainDestination.CheckUpdate)
+                }
             }
-                .offset(x = layout.brandInset, y = contentTop)
-                .clip(RoundedCornerShape(12.dp))
-                .clickable(enabled = homeInteractive, role = Role.Button, onClickLabel = more) { managing = true },
-                color = Color.White, fontSize = 44.sp, lineHeight = 56.sp, fontFamily = IndigoFont)
             val toggleLabel = stringResource(if (main.isRunning) R.string.skypass_disconnect else R.string.skypass_connect)
             Box(Modifier.offset(x = maxWidth / 2 - 115.5.dp * scale, y = closedGlass - 115.5.dp * scale)
                 .size(231.dp * scale).clip(RoundedCornerShape(80.dp * scale))
@@ -186,12 +203,17 @@ fun IndigoHomeScreen(mainViewModel: MainViewModel, onAction: (MainAction) -> Uni
                 translationY = -28.dp.toPx() * progress
             }) {
                 IndigoBottomBar(current, importing || home.loading, canBrowse, homeInteractive, bottomPadding, layout.sheetWidth,
-                    summaryFocus, { expanded = true }, { onAction(MainAction.ImportClipboard) })
+                    summaryFocus, openPicker, { onAction(MainAction.ImportClipboard) })
             }
         }
         if (expanded || transitioning) {
             IndigoServerPicker(home, main.selectedGuid, search, onAction, layout, contentTop,
-                closePicker, interactive = pickerInteractive, modifier = Modifier.graphicsLayer {
+                closePicker, interactive = pickerInteractive, refreshing = importing || refreshingSubscription,
+                onRefresh = { groupId ->
+                    if (!subscriptionUpdater.isLoading.value) {
+                        subscriptionUpdater.updateSubscriptionsOnly(groupId, onUpdated = { onAction(MainAction.RefreshGroups) })
+                    }
+                }, modifier = Modifier.graphicsLayer {
                     val progress = pickerProgress.value
                     alpha = ((progress - .38f) / .62f).coerceIn(0f, 1f)
                     translationY = 52.dp.toPx() * (1f - progress)
@@ -200,6 +222,17 @@ fun IndigoHomeScreen(mainViewModel: MainViewModel, onAction: (MainAction) -> Uni
                 closePicker()
             }
         }
+    }
+}
+
+@Composable
+internal fun IndigoUpdateButton(description: Int, enabled: Boolean, onClick: () -> Unit) {
+    val label = stringResource(description)
+    TextButton(onClick = onClick, enabled = enabled,
+        modifier = Modifier.semantics { contentDescription = label },
+        colors = ButtonDefaults.textButtonColors(contentColor = Color.White,
+            disabledContentColor = Color.White.copy(alpha = .45f))) {
+        Text(stringResource(R.string.update_now), fontFamily = IndigoFont, fontSize = 14.sp)
     }
 }
 
@@ -258,6 +291,7 @@ private fun IndigoScene(
     closedGlass: Dp,
     pickerProgress: State<Float>,
     connectionLight: State<Float>,
+    tilt: State<Offset>,
     available: Boolean,
 ) {
     val waveOff = remember(art) { BitmapPainter(art.waveOff) }
@@ -275,9 +309,11 @@ private fun IndigoScene(
         val symbolOpacity = homeOpacity(progress)
         val unit = 1.dp.toPx() * scale
         val center = glassY.toPx()
-        val waveWidth = maxOf(895 * unit, size.width)
+        val offset = tilt.value
+        val waveWidth = maxOf(895 * unit, size.width + 48 * unit)
         val waveSize = Size(waveWidth, 504 * unit)
-        translate((size.width - waveWidth) / 2, waveY.toPx() - waveSize.height / 2) {
+        translate((size.width - waveWidth) / 2 + offset.x * 24 * unit,
+            waveY.toPx() - waveSize.height / 2 + offset.y * 16 * unit) {
             if (lit < 1f) with(waveOff) { draw(waveSize) }
             if (lit > 0f) with(waveOn) { draw(waveSize, alpha = lit) }
         }

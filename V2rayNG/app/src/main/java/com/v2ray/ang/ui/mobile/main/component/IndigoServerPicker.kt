@@ -30,6 +30,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -51,9 +52,7 @@ import com.v2ray.ang.ui.mobile.main.MainAction
 @Composable
 internal fun IndigoServerRow(server: ServerRowUiModel, modifier: Modifier = Modifier) {
     val flag = remember(server.remarks) { flagInServerName(server.remarks) }
-    val title = remember(server.remarks, flag, server.protocol) {
-        server.remarks.removePrefix(flag.orEmpty()).trim().ifBlank { server.protocol.name }
-    }
+    val title = remember(server.remarks, flag) { server.remarks.removePrefix(flag.orEmpty()).trim() }
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Box(Modifier.size(40.dp).clip(CircleShape), contentAlignment = Alignment.Center) {
@@ -63,21 +62,16 @@ internal fun IndigoServerRow(server: ServerRowUiModel, modifier: Modifier = Modi
                 else -> Text(flag, Modifier.clearAndSetSemantics {}, fontSize = 29.sp)
             }
         }
-        Text(title, Modifier.weight(1f), color = Color.White, fontFamily = IndigoFont, fontSize = 16.sp,
+        Text(title.ifBlank { stringResource(R.string.indigo_unnamed_server) }, Modifier.weight(1f),
+            color = Color.White, fontFamily = IndigoFont, fontSize = 16.sp,
             lineHeight = 20.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        Spacer(Modifier.width(4.dp))
-        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            when {
-                server.testDelayMillis > 0 -> Text(
-                    stringResource(R.string.server_test_delay_value, server.testDelayMillis),
-                    color = if (indigoDelayIsSlow(server.testDelayMillis)) IndigoPingSlow else IndigoPing,
-                    fontFamily = IndigoFont, fontSize = 14.sp, lineHeight = 17.sp)
-                server.testDelayMillis < 0 -> Text(stringResource(R.string.indigo_unreachable),
-                    color = IndigoPingSlow, fontFamily = IndigoFont, fontSize = 14.sp, lineHeight = 17.sp)
-            }
-            Text(server.protocol.name, Modifier.background(IndigoBadge, CircleShape)
-                .padding(start = 10.dp, end = 10.dp, top = 3.dp, bottom = 2.dp), color = Color.White,
-                fontFamily = IndigoFont, fontSize = 12.sp, lineHeight = 15.sp, fontWeight = FontWeight.Bold)
+        when {
+            server.testDelayMillis > 0 -> Text(
+                stringResource(R.string.server_test_delay_value, server.testDelayMillis),
+                color = if (indigoDelayIsSlow(server.testDelayMillis)) IndigoPingSlow else IndigoPing,
+                fontFamily = IndigoFont, fontSize = 14.sp, lineHeight = 17.sp)
+            server.testDelayMillis < 0 -> Text(stringResource(R.string.indigo_unreachable),
+                color = IndigoPingSlow, fontFamily = IndigoFont, fontSize = 14.sp, lineHeight = 17.sp)
         }
     }
 }
@@ -107,22 +101,37 @@ internal fun IndigoServerPicker(
     titleTop: Dp,
     onClose: () -> Unit,
     interactive: Boolean,
+    refreshing: Boolean,
+    onRefresh: (String) -> Unit,
     modifier: Modifier = Modifier,
     select: (String) -> Unit,
 ) {
     val scale = layout.artScale
+    val refreshGroup = home.groups.firstOrNull { it.id == home.groupId && it.canRefresh }
+    val pullToClose = rememberIndigoPullToClose(interactive, onClose)
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         Column(Modifier.widthIn(max = layout.sheetWidth).fillMaxWidth().fillMaxHeight()) {
-            Spacer(Modifier.height(titleTop))
-            Text(stringResource(R.string.indigo_servers), Modifier.padding(start = layout.brandInset),
-                color = Color.White, fontFamily = IndigoFont, fontSize = 44.sp, lineHeight = 56.sp)
-            Spacer(Modifier.height(21.dp * scale))
-            val collapseLabel = stringResource(R.string.acc_back)
-            Box(Modifier.fillMaxWidth().height(48.dp), contentAlignment = Alignment.Center) {
-                Box(Modifier.size(48.dp).clip(CircleShape).clickable(enabled = interactive, role = Role.Button,
-                    onClickLabel = collapseLabel, onClick = onClose)
-                    .semantics { contentDescription = collapseLabel }, contentAlignment = Alignment.Center) {
-                    IndigoChevron(up = true)
+            Column(Modifier.fillMaxWidth().indigoSwipe(enabled = interactive, open = false, onSwipe = onClose)) {
+                Spacer(Modifier.height(titleTop))
+                Row(Modifier.fillMaxWidth().padding(start = layout.brandInset, end = 24.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.indigo_servers), Modifier.weight(1f), color = Color.White,
+                        fontFamily = IndigoFont, fontSize = 44.sp, lineHeight = 56.sp,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    refreshGroup?.let { group ->
+                        IndigoUpdateButton(R.string.title_sub_update, enabled = interactive && !refreshing) {
+                            onRefresh(group.id)
+                        }
+                    }
+                }
+                Spacer(Modifier.height(21.dp * scale))
+                val collapseLabel = stringResource(R.string.acc_back)
+                Box(Modifier.fillMaxWidth().height(48.dp), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(48.dp).clip(CircleShape).clickable(enabled = interactive, role = Role.Button,
+                        onClickLabel = collapseLabel, onClick = onClose)
+                        .semantics { contentDescription = collapseLabel }, contentAlignment = Alignment.Center) {
+                        IndigoChevron(up = true)
+                    }
                 }
             }
             Spacer(Modifier.height(11.dp * scale))
@@ -142,15 +151,16 @@ internal fun IndigoServerPicker(
                         }
                         .padding(horizontal = 24.dp),
                         contentAlignment = Alignment.Center) {
-                        Text(group.indigoTabTitle(), color = Color.White, fontFamily = IndigoFont,
-                            fontSize = 16.sp, maxLines = 1,
+                        Text(group.remarks, color = Color.White, fontFamily = IndigoFont,
+                            fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                             fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal)
                     }
                 } }
             }
             Spacer(Modifier.height(20.dp * scale))
-            LazyColumn(Modifier.fillMaxWidth().weight(1f).navigationBarsPadding().imePadding(),
+            LazyColumn(Modifier.fillMaxWidth().weight(1f).navigationBarsPadding().imePadding().nestedScroll(pullToClose),
                 userScrollEnabled = interactive,
+                overscrollEffect = null,
                 contentPadding = PaddingValues(start = 24.dp, end = 24.dp, bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (home.matches.isEmpty() && !home.loading) {

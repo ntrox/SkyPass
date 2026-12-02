@@ -595,4 +595,5 @@
     <string name="connection_connected_tv">منپیز هڌ</string>
     <string name="skypass_connect">وصل کُن</string>
     <string name="skypass_disconnect">قطع کُن</string>
+    <string name="indigo_unnamed_server">سرور</string>
 </resources>

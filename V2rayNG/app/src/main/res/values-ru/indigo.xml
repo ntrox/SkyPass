@@ -8,4 +8,5 @@
     <string name="indigo_add_tile">Добавить плитку SkyPass</string>
     <string name="indigo_add_tile_manual">Откройте шторку, нажмите «Изменить» и добавьте SkyPass.</string>
     <string name="indigo_tile_added">Плитка SkyPass уже есть в шторке.</string>
+    <string name="indigo_unnamed_server">Сервер</string>
 </resources>

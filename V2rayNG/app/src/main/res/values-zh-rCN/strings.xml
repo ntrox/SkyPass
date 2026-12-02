@@ -593,4 +593,5 @@
     <string name="connection_connected_tv">已连接</string>
     <string name="skypass_connect">连接</string>
     <string name="skypass_disconnect">断开</string>
+    <string name="indigo_unnamed_server">服务器</string>
 </resources>

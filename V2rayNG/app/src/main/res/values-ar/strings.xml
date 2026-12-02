@@ -603,4 +603,5 @@
     <string name="connection_connected_tv">متصل</string>
     <string name="skypass_connect">اتصال</string>
     <string name="skypass_disconnect">قطع الاتصال</string>
+    <string name="indigo_unnamed_server">خادم</string>
 </resources>

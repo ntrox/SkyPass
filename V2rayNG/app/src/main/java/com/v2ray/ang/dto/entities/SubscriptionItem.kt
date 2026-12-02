@@ -1,5 +1,9 @@
 package com.v2ray.ang.dto.entities
 
+import java.net.URI
+
+internal const val UnnamedImportedSubscription = "import sub"
+
 data class SubscriptionItem(
     var remarks: String = "",
     var url: String = "",
@@ -15,5 +19,10 @@ data class SubscriptionItem(
     var userAgent: String? = null,
     var requestHeaders: String? = null,
     var usageInfo: SubscriptionUsageInfo? = null,
-)
+) {
+    /** A local name takes precedence over the title advertised by the subscription. */
+    internal fun tabTitle(): String? = remarks.trim().takeIf { it.isNotEmpty() && it != UnnamedImportedSubscription }
+        ?: usageInfo?.title?.trim()?.takeIf { it.isNotEmpty() }
+        ?: runCatching { URI(url).host }.getOrNull()?.takeIf { it.isNotEmpty() }
+}
 

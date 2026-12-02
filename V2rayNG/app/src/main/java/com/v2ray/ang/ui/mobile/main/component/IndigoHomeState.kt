@@ -19,8 +19,6 @@ internal const val IndigoSlowDelayMillis = 1_000L
 
 internal fun indigoDelayIsSlow(delayMillis: Long): Boolean = delayMillis >= IndigoSlowDelayMillis
 
-internal fun GroupMapItem.indigoTabTitle(): String = remarks
-
 internal data class IndigoHomeState(
     val groups: List<GroupMapItem> = emptyList(),
     val groupId: String? = null,

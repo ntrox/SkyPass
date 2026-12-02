@@ -9,4 +9,5 @@
     <string name="indigo_add_tile">Add SkyPass tile</string>
     <string name="indigo_add_tile_manual">Open Quick Settings, tap Edit, then add SkyPass.</string>
     <string name="indigo_tile_added">The SkyPass tile is already in Quick Settings.</string>
+    <string name="indigo_unnamed_server">Server</string>
 </resources>
